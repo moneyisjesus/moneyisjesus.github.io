@@ -135,6 +135,8 @@ body{height:100%;overflow:hidden;margin:0;background:linear-gradient(var(--sale)
 #recordBody{display:flex;flex-direction:column;gap:12px}
 .f-empty{margin:0;font:500 14px/1.45 var(--f-body);color:var(--muted)}
 .f-btns{display:flex;flex-direction:column;gap:10px}
+.btn-ad{background:var(--tag);color:var(--ink)}
+.btn-ad .ad-tag{display:inline-block;font:800 11px/1 var(--f-body);background:var(--ink);color:#fff;border-radius:4px;padding:3px 5px 2px;margin-right:8px;vertical-align:2px}
 .btn-link{background:none;border:0;padding:4px;font:700 13px/1 var(--f-body);color:var(--muted);text-decoration:underline;text-underline-offset:3px;cursor:pointer;align-self:center}
 
 /* End: the till receipt */
@@ -201,7 +203,7 @@ body{height:100%;overflow:hidden;margin:0;background:linear-gradient(var(--sale)
         <button class="btn" id="startBtn" type="button">Clock on</button>
         <button class="btn-2" id="recordBtn" type="button">Staff record</button>
         <p class="best" id="bestStart">No shifts worked yet</p>
-        <p class="legal"><a href="privacy.html">Privacy policy</a></p>
+        <p class="legal"><a href="privacy.html">Privacy policy</a><span id="adPrivWrap" hidden> · <button class="btn-link" id="adPrivBtn" type="button">Ad privacy</button></span></p>
       </div>
     </section>
 
@@ -211,6 +213,7 @@ body{height:100%;overflow:hidden;margin:0;background:linear-gradient(var(--sale)
           <div class="mouth"></div>
           <div class="feed" id="feed"><div class="receipt" id="receipt"></div></div>
         </div>
+        <button class="btn-2 btn-ad" id="doubleBtn" type="button" hidden><span class="ad-tag">AD</span>Watch an ad to double your takings</button>
         <button class="btn" id="againBtn" type="button">Clock on again</button>
         <button class="btn-2" id="recordBtn2" type="button">Staff record</button>
       </div>
@@ -670,6 +673,7 @@ cv.addEventListener('contextmenu', e => e.preventDefault());
 function startGame(){
   SFX.init(); SFX.ding();
   resetStats();
+  adBonus = 0; updateDoubleBtn();
   score = 0; warnings = 0; streak = 0; maxMult = 1; elapsed = 0; spawnT = 700; lastTxn = '$0';
   events = []; floats = []; bursts = []; parts = [];
   for (const c of customers) if (c.slot >= 0 && !c.dead && c.state !== 'leaving') { c.state = 'leaving'; c.t = 0; }
@@ -707,6 +711,7 @@ function buildReceipt(isBest, bestVal){
     ['Nice customers punched', stats.nicePunched, -200 * stats.nicePunched],
     ['1-star reviews', stats.escaped, 0]
   ];
+  if (adBonus > 0) rows.push(['Ad bonus · takings x2', 1, adBonus]);
   const gst = score > 0 ? score / 11 : 0;
   const fired = endReason === 'fired';
   return '<div class="r-head"><div class="r-brand">Retail Hell</div>' +
@@ -789,7 +794,7 @@ window.addEventListener('popstate', () => closeRecord(true));
 $('recordBtn').addEventListener('click', () => { SFX.init(); openRecord(startScreen); });
 $('recordBtn2').addEventListener('click', () => { SFX.init(); openRecord(endScreen); });
 $('recordBack').addEventListener('click', () => closeRecord(false));
-$('recordPlay').addEventListener('click', () => { closeRecord(false); startGame(); });
+$('recordPlay').addEventListener('click', () => { closeRecord(false); clockOnAgain(); });
 $('recordReset').addEventListener('click', () => {
   if (!$('recordReset').dataset.armed) { $('recordReset').dataset.armed = '1'; $('recordReset').textContent = 'Tap again to wipe your record'; return; }
   delete $('recordReset').dataset.armed; $('recordReset').textContent = 'Reset my record';
@@ -807,13 +812,66 @@ function showReceipt(){
   feedEl.classList.remove('printing'); void feedEl.offsetWidth; feedEl.classList.add('printing');
   mode = 'over'; attractT = 1200;
   SFX.print(); renderBest();
+  adShifts++; updateDoubleBtn();
 }
 function renderBest(){
   const best = Number(store.get(KEY_BEST, '0')) || 0;
   bestStart.textContent = best > 0 ? 'Best shift: ' + moneyShort(best) : 'No shifts worked yet';
 }
 $('startBtn').addEventListener('click', startGame);
-$('againBtn').addEventListener('click', startGame);
+$('againBtn').addEventListener('click', clockOnAgain);
+
+/* ---------- Ads (Android app only; window.RHAds comes from the app) ---------- */
+// Between-shift ad: at most one every 2 shifts and 2 minutes. Never during play.
+const ads = window.RHAds || null;
+const AD_EVERY = 2, AD_GAP = 120000;
+let adBonus = 0, adShifts = 0, lastAdAt = Date.now(), adBusy = false;
+const doubleBtn = $('doubleBtn'), adPrivWrap = $('adPrivWrap');
+function adCall(fn){ try { return ads ? ads[fn]() : false; } catch(e){ return false; } }
+function clockOnAgain(){
+  if (adBusy) return;
+  if (ads && adShifts >= AD_EVERY && Date.now() - lastAdAt >= AD_GAP) {
+    adShifts = 0; adBusy = true;
+    adCall('showInterstitial'); // the app calls rhAdDone when the ad closes
+    return;
+  }
+  startGame();
+}
+function updateDoubleBtn(){
+  if (!doubleBtn) return;
+  doubleBtn.hidden = !(ads && mode === 'over' && adBonus === 0 && score > 0 && adCall('rewardedReady'));
+}
+function applyDouble(){
+  if (adBonus > 0 || score <= 0) return;
+  adBonus = score; score += adBonus;
+  const c = loadCareer();
+  c.takings += adBonus;
+  if (c.history[0]) c.history[0].s = score;
+  store.set(KEY_CAREER, JSON.stringify(c));
+  const best = Number(store.get(KEY_BEST, '0')) || 0;
+  const isBest = score > best;
+  if (isBest) store.set(KEY_BEST, String(score));
+  receiptEl.innerHTML = buildReceipt(isBest, Math.max(best, score));
+  feedEl.classList.remove('printing'); void feedEl.offsetWidth; feedEl.classList.add('printing');
+  SFX.print(); renderBest(); updateDoubleBtn();
+}
+window.rhAdDone = function(kind, ok){
+  adBusy = false;
+  if (ok) lastAdAt = Date.now();
+  if (kind === 'interstitial') startGame();
+  else if (kind === 'rewarded') { if (ok) applyDouble(); updateDoubleBtn(); }
+};
+window.rhAdState = function(){
+  updateDoubleBtn();
+  if (adPrivWrap) adPrivWrap.hidden = !adCall('privacyOptionsRequired');
+};
+if (doubleBtn) doubleBtn.addEventListener('click', () => {
+  if (adBusy) return;
+  adBusy = true; doubleBtn.hidden = true;
+  adCall('showRewarded');
+});
+$('adPrivBtn').addEventListener('click', () => adCall('showPrivacyOptions'));
+window.rhAdState();
 function renderMute(){
   muteBtn.setAttribute('aria-pressed', String(muted));
   muteBtn.setAttribute('aria-label', muted ? 'Turn sound on' : 'Turn sound off');

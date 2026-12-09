@@ -27,8 +27,8 @@ import androidx.webkit.WebViewClientCompat;
 
 /**
  * Retail Hell runs entirely inside this app: the game files are bundled in the
- * app's assets and shown in the app's own WebView. No browser is opened and
- * nothing is loaded from the internet.
+ * app's assets and shown in the app's own WebView. No browser is opened. The only
+ * internet use is Google's ad SDK (see Ads).
  */
 public class MainActivity extends ComponentActivity {
 
@@ -36,6 +36,7 @@ public class MainActivity extends ComponentActivity {
     private static final String START_URL = "https://" + HOST + "/assets/www/index.html";
 
     private WebView web;
+    private Ads ads;
 
     @SuppressLint("SetJavaScriptEnabled")
     @Override
@@ -96,6 +97,10 @@ public class MainActivity extends ComponentActivity {
             }
         });
 
+        // Google ads (AdMob). The game reaches them through window.RHAds.
+        ads = new Ads(this, web);
+        web.addJavascriptInterface(ads.bridge(), "RHAds");
+
         getOnBackPressedDispatcher().addCallback(this, new OnBackPressedCallback(true) {
             @Override
             public void handleOnBackPressed() {
@@ -112,6 +117,22 @@ public class MainActivity extends ComponentActivity {
         } else {
             web.loadUrl(START_URL);
         }
+        ads.start();
+        handleTestIntent(getIntent());
+    }
+
+    @Override
+    protected void onNewIntent(@NonNull Intent intent) {
+        super.onNewIntent(intent);
+        handleTestIntent(intent);
+    }
+
+    /** Debug builds only: lets the emulator test open an ad with an adb command. */
+    private void handleTestIntent(Intent intent) {
+        if (!BuildConfig.DEBUG || intent == null) return;
+        String t = intent.getStringExtra("rh_test_ad");
+        if ("interstitial".equals(t)) ads.showInterstitial();
+        else if ("rewarded".equals(t)) ads.showRewarded();
     }
 
     private void hideSystemBars() {

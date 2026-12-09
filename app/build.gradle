@@ -6,11 +6,21 @@ android {
         applicationId 'com.moneyisjesus.registerrage'
         minSdk 24
         targetSdk 36
-        versionCode 5
-        versionName '1.1.0'
+        versionCode 7
+        versionName '1.2.0'
+        // AdMob IDs live in gradle.properties. Debug builds always use Google's test ads.
+        manifestPlaceholders = [admobAppId: project.property('ADMOB_APP_ID')]
+        buildConfigField 'String', 'ADMOB_INTERSTITIAL_ID', '"' + project.property('ADMOB_INTERSTITIAL_ID') + '"'
+        buildConfigField 'String', 'ADMOB_REWARDED_ID', '"' + project.property('ADMOB_REWARDED_ID') + '"'
     }
+    buildFeatures { buildConfig true }
     buildTypes {
         release { minifyEnabled false }
+        debug {
+            manifestPlaceholders = [admobAppId: 'ca-app-pub-3940256099942544~3347511713']
+            buildConfigField 'String', 'ADMOB_INTERSTITIAL_ID', '"ca-app-pub-3940256099942544/1033173712"'
+            buildConfigField 'String', 'ADMOB_REWARDED_ID', '"ca-app-pub-3940256099942544/5224354917"'
+        }
     }
     compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
 }
@@ -19,4 +29,6 @@ dependencies {
     implementation 'androidx.webkit:webkit:1.12.1'
     implementation 'androidx.activity:activity:1.9.3'
     implementation 'androidx.core:core:1.13.1'
+    implementation 'com.google.android.gms:play-services-ads:24.4.0'
+    implementation 'com.google.android.ump:user-messaging-platform:3.2.0'
 }
