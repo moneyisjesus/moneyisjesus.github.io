@@ -1,0 +1,5 @@
+--------- beginning of main
+12-12 11:28:01.910  1792  2310 W chromium: [1212/112801.909929:WARNING:dns_config_service_android.cc(81)] Failed to read DnsConfig.
+12-12 11:28:27.615  4010  4010 I chromium: [INFO:CONSOLE(1121)] "The jsLoaded GMSG has been sent", source: https://googleads.g.doubleclick.net/mads/static/sdk/native/sdk-core-v40.html (1121)
+12-12 11:28:28.973  4010  4010 I chromium: [INFO:CONSOLE(1114)] "The jsLoaded GMSG has been sent", source: https://googleads.g.doubleclick.net/mads/static/mad/sdk/native/production/sdk-core-v40-impl.js?n=true&lv=sdk_20190107_RC02 (1114)
+12-12 11:28:35.031  4010  4010 I chromium: [INFO:CONSOLE(1121)] "The jsLoaded GMSG has been sent", source: https://googleads.g.doubleclick.net/mads/static/sdk/native/sdk-core-v40.html (1121)

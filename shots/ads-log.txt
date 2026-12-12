@@ -1,0 +1,42 @@
+--------- beginning of main
+12-12 11:28:19.882  1439  3642 I Ads     : Parental control value is stale. Refreshing.
+12-12 11:28:19.883  1439  3642 W Ads     : Play store is not installed or the service for parental controls is not available.
+12-12 11:28:19.885  1439  3642 I Ads     : Initialized AdMob in container 23.18.18 (190800-535401451)
+12-12 11:28:27.614  4010  4010 I Ads     : JS: The jsLoaded GMSG has been sent (https://googleads.g.doubleclick.net/mads/static/sdk/native/sdk-core-v40.html:1121)
+12-12 11:28:27.761  4010  4010 I RetailHellAds: AdMob ready
+12-12 11:28:27.802  4010  4421 I Ads     : This request is sent from a test device.
+12-12 11:28:28.149  1439  4286 I Ads     : Initialized AdMob in container 23.18.18 (190800-535401451)
+12-12 11:28:28.166  4010  4363 W Ads     : Invoke Firebase method getInstance error.
+12-12 11:28:28.166  4010  4363 W Ads     : The Google Mobile Ads SDK will not integrate with Firebase. Admob/Firebase integration requires the latest Firebase SDK jar, but Firebase SDK is either missing or out of date
+12-12 11:28:28.324  4010  4363 W Ads     : Not retrying to fetch app settings
+12-12 11:28:28.973  4010  4010 I Ads     : JS: The jsLoaded GMSG has been sent (https://googleads.g.doubleclick.net/mads/static/mad/sdk/native/production/sdk-core-v40-impl.js?n=true&lv=sdk_20190107_RC02:1114)
+12-12 11:28:29.022  4010  4010 I Ads     : Received log message: <Google:HTML> You are currently using version 252130000.252130000.0 of the SDK, which is out of date. Please consider updating your SDK to the most recent SDK version to get the latest features and bug fixes. The latest SDK can be installed from https://goo.gle/android-install-instructions. More information about the SDK deprecation schedule is available at https://developers.google.com/admob/android/deprecation.
+12-12 11:28:29.124  4010  4421 I Ads     : This request is sent from a test device.
+12-12 11:28:29.278  4010  4365 I Ads     : SDK version: afma-sdk-a-v252130000.252130000.0
+12-12 11:28:29.278  4010  4365 I Ads     : HTTP timeout: 60000 milliseconds.
+12-12 11:28:29.314  4010  4364 W Ads     : Not retrying to fetch app settings
+12-12 11:28:29.605  4010  4363 I Ads     : SDK version: afma-sdk-a-v252130000.252130000.0
+12-12 11:28:29.605  4010  4363 I Ads     : HTTP timeout: 60000 milliseconds.
+12-12 11:28:35.030  4010  4010 I Ads     : JS: The jsLoaded GMSG has been sent (https://googleads.g.doubleclick.net/mads/static/sdk/native/sdk-core-v40.html:1121)
+12-12 11:28:35.664  4010  4010 I RetailHellAds: banner loaded
+12-12 11:28:37.689  4010  4010 I RetailHellAds: app open loaded
+12-12 11:29:07.461  5778  5873 I Ads     : Parental control value is stale. Refreshing.
+12-12 11:29:07.462  5778  5873 W Ads     : Play store is not installed or the service for parental controls is not available.
+12-12 11:29:07.462  5778  5873 I Ads     : Initialized AdMob in container 23.18.18 (190800-535401451)
+12-12 11:29:25.455  4010  4010 I RetailHellAds: AdMob ready
+12-12 11:29:25.662  4010  4421 I Ads     : This request is sent from a test device.
+12-12 11:29:25.974  4010  4010 I Ads     : Received log message: <Google:HTML> You are currently using version 252130000.252130000.0 of the SDK, which is out of date. Please consider updating your SDK to the most recent SDK version to get the latest features and bug fixes. The latest SDK can be installed from https://goo.gle/android-install-instructions. More information about the SDK deprecation schedule is available at https://developers.google.com/admob/android/deprecation.
+12-12 11:29:26.025  4010  6447 I Ads     : SDK version: afma-sdk-a-v252130000.252130000.0
+12-12 11:29:26.026  4010  6447 I Ads     : HTTP timeout: 60000 milliseconds.
+12-12 11:29:26.877  4010  4421 I Ads     : This request is sent from a test device.
+12-12 11:29:27.286  4010  6480 W Ads     : Not retrying to fetch app settings
+12-12 11:29:28.617  4010  6446 I Ads     : SDK version: afma-sdk-a-v252130000.252130000.0
+12-12 11:29:28.618  4010  6446 I Ads     : HTTP timeout: 60000 milliseconds.
+12-12 11:29:30.947  4010  4010 I RetailHellAds: app open loaded
+12-12 11:29:30.950  4010  4010 I RetailHellAds: app open showing
+12-12 11:29:34.813  4010  4010 I RetailHellAds: banner loaded
+12-12 11:29:35.510  4010  4421 I Ads     : This request is sent from a test device.
+12-12 11:29:36.617  4010  4010 I Ads     : Received log message: <Google:HTML> You are currently using version 252130000.252130000.0 of the SDK, which is out of date. Please consider updating your SDK to the most recent SDK version to get the latest features and bug fixes. The latest SDK can be installed from https://goo.gle/android-install-instructions. More information about the SDK deprecation schedule is available at https://developers.google.com/admob/android/deprecation.
+12-12 11:29:36.771  4010  6481 I Ads     : SDK version: afma-sdk-a-v252130000.252130000.0
+12-12 11:29:36.772  4010  6481 I Ads     : HTTP timeout: 60000 milliseconds.
+12-12 11:29:38.358  4010  4010 I RetailHellAds: app open loaded
