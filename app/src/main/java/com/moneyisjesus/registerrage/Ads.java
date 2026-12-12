@@ -112,10 +112,11 @@ public final class Ads {
         new Thread(() -> MobileAds.initialize(act, status -> main.post(() -> {
             ready = true;
             Log.i(TAG, "AdMob ready");
-            loadInterstitial();
-            loadRewarded();
-            loadBanner();
+            // One at a time, so loading ads never makes the game stutter.
             loadAppOpen();
+            main.postDelayed(Ads.this::loadBanner, 1200);
+            main.postDelayed(Ads.this::loadInterstitial, 2400);
+            main.postDelayed(Ads.this::loadRewarded, 3600);
         }))).start();
     }
 
