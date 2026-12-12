@@ -1,0 +1,36 @@
+plugins { id 'com.android.application' }
+android {
+    namespace 'com.moneyisjesus.bclowy'
+    compileSdk 36
+    defaultConfig {
+        applicationId 'com.moneyisjesus.bclowy'
+        minSdk 24
+        targetSdk 36
+        versionCode 1
+        versionName '1.0.0'
+        // AdMob IDs live in gradle.properties. Debug builds always use Google's test ads.
+        manifestPlaceholders = [admobAppId: project.property('ADMOB_APP_ID')]
+        buildConfigField 'String', 'ADMOB_BANNER_ID', '"' + project.property('ADMOB_BANNER_ID') + '"'
+        buildConfigField 'String', 'ADMOB_INTERSTITIAL_ID', '"' + project.property('ADMOB_INTERSTITIAL_ID') + '"'
+        buildConfigField 'String', 'ADMOB_APPOPEN_ID', '"' + project.property('ADMOB_APPOPEN_ID') + '"'
+    }
+    buildFeatures { buildConfig true }
+    buildTypes {
+        release { minifyEnabled false }
+        debug {
+            manifestPlaceholders = [admobAppId: 'ca-app-pub-3940256099942544~3347511713']
+            buildConfigField 'String', 'ADMOB_BANNER_ID', '"ca-app-pub-3940256099942544/9214589741"'
+            buildConfigField 'String', 'ADMOB_INTERSTITIAL_ID', '"ca-app-pub-3940256099942544/1033173712"'
+            buildConfigField 'String', 'ADMOB_APPOPEN_ID', '"ca-app-pub-3940256099942544/9257395921"'
+        }
+    }
+    compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
+}
+dependencies {
+    implementation platform('org.jetbrains.kotlin:kotlin-bom:1.8.22')
+    implementation 'androidx.webkit:webkit:1.12.1'
+    implementation 'androidx.activity:activity:1.9.3'
+    implementation 'androidx.core:core:1.13.1'
+    implementation 'com.google.android.gms:play-services-ads:24.4.0'
+    implementation 'com.google.android.ump:user-messaging-platform:3.2.0'
+}
