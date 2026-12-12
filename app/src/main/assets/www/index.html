@@ -634,6 +634,8 @@
         .quick-action.active .quick-action-label { color: #fff; }
         .quick-action, .option-chip, .nav-item, .language-option, .stat-card { cursor: pointer; user-select: none; -webkit-tap-highlight-color: transparent; }
         .task-actions { display: flex; gap: 6px; margin-left: auto; }
+        .tasks-container { padding-bottom: 80px; }
+        @media (hover: none) { .option-chip:hover, .quick-action:hover, .nav-item:hover { background: inherit; color: inherit; transform: none; } }
         .task-btn { border: none; background: var(--light); border-radius: 10px; width: 36px; height: 36px; font-size: 16px; cursor: pointer; }
         .task-btn:active { transform: scale(.94); }
         .task-edit { width: 100%; font-size: 16px; padding: 6px 8px; border: 2px solid var(--primary); border-radius: 8px; }
@@ -827,9 +829,13 @@
       save(); render();
     });
     $('taskList').addEventListener('keydown', function(e){ if(e.key==='Enter'&&e.target.classList.contains('task-edit')){ e.preventDefault(); commitEdit(); render(); } });
+    // The + button only appears once the add box has scrolled out of view, so it never covers a task's buttons at the top.
+    var curView='viewTasks';
+    function fabShow(){ $('fab').style.display = (curView==='viewTasks' && (window.scrollY||document.documentElement.scrollTop)>260) ? '' : 'none'; }
+    window.addEventListener('scroll', fabShow, {passive:true});
     function clearDone(){ commitEdit(); tasks=tasks.filter(function(x){return !x.done;}); save(); render(); }
     $('clearDone').addEventListener('click', clearDone);
-    function showView(id){ [].forEach.call(document.querySelectorAll('.view'),function(v){ v.classList.toggle('active', v.id===id); }); [].forEach.call(document.querySelectorAll('#nav .nav-item'),function(n){ n.classList.toggle('active', n.getAttribute('data-view')===id); }); $('fab').style.display = id==='viewTasks' ? '' : 'none'; $('languageSelector').classList.remove('active'); resetConfirms(); }
+    function showView(id){ [].forEach.call(document.querySelectorAll('.view'),function(v){ v.classList.toggle('active', v.id===id); }); [].forEach.call(document.querySelectorAll('#nav .nav-item'),function(n){ n.classList.toggle('active', n.getAttribute('data-view')===id); }); curView=id; fabShow(); $('languageSelector').classList.remove('active'); resetConfirms(); }
     $('nav').addEventListener('click', function(e){ var n=e.target.closest('.nav-item'); if(n){ commitEdit(); showView(n.getAttribute('data-view')); render(); window.scrollTo(0,0); } });
     $('fab').addEventListener('click', function(){ showView('viewTasks'); window.scrollTo(0,0); $('taskInput').focus(); });
     function toggleLang(){ $('languageSelector').classList.toggle('active'); window.scrollTo(0,0); }
@@ -853,7 +859,7 @@
     window.rhAdDone=function(){};
     $('adPrivBtn').addEventListener('click', function(){ try{ if(ads) ads.showPrivacyOptions(); }catch(e){} });
     window.rhAdState();
-    applyLang();
+    applyLang(); fabShow();
     if('serviceWorker' in navigator && location.hostname.indexOf('github.io')>=0){ navigator.serviceWorker.register('service-worker.js').catch(function(){}); }
     })();
     </script>
