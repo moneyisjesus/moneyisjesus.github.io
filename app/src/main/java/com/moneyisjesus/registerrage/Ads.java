@@ -32,7 +32,7 @@ import com.google.android.ump.UserMessagingPlatform;
 import java.util.concurrent.atomic.AtomicBoolean;
 
 /**
- * Google AdMob for Retail Hell.
+ * Google AdMob for EasySave (shared code with Retail Hell; EasySave uses the banner and app-open ads only).
  *
  * - Asks for ad consent where the law needs it (EU/UK etc.) using Google's consent form.
  * - Banner: along the bottom of the menu, results and staff-record screens. It is
@@ -125,7 +125,8 @@ public final class Ads {
     }
 
     private void loadInterstitial() {
-        if (!ready || interstitial != null || loadingInterstitial || act.isFinishing()) return;
+        if (!ready || interstitial != null || loadingInterstitial || act.isFinishing()
+                || BuildConfig.ADMOB_INTERSTITIAL_ID.isEmpty()) return;
         loadingInterstitial = true;
         InterstitialAd.load(act, BuildConfig.ADMOB_INTERSTITIAL_ID, request(), new InterstitialAdLoadCallback() {
             @Override
@@ -145,7 +146,8 @@ public final class Ads {
     }
 
     private void loadRewarded() {
-        if (!ready || rewarded != null || loadingRewarded || act.isFinishing()) return;
+        if (!ready || rewarded != null || loadingRewarded || act.isFinishing()
+                || BuildConfig.ADMOB_REWARDED_ID.isEmpty()) return;
         loadingRewarded = true;
         RewardedAd.load(act, BuildConfig.ADMOB_REWARDED_ID, request(), new RewardedAdLoadCallback() {
             @Override

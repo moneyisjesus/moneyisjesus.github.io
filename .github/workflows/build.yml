@@ -1,8 +1,8 @@
-name: Build Retail Hell Android app
+name: Build EasySave Android app
 
 on:
   push:
-    branches: [android-app, android-ads]
+    branches: [easysave-app]
   workflow_dispatch:
 
 permissions:
@@ -61,35 +61,31 @@ jobs:
             adb install -r out/apk/debug/app-debug.apk
             adb shell input keyevent KEYCODE_HOME
             sleep 3
-            (adb shell screenrecord --bit-rate 4000000 --time-limit 180 /sdcard/demo.mp4 &) ; sleep 2
-            adb shell settings put secure immersive_mode_confirmations confirmed
-            adb shell am start -n com.moneyisjesus.registerrage/.MainActivity --ez rh_no_appopen true
+            (adb shell screenrecord --bit-rate 4000000 --time-limit 150 /sdcard/demo.mp4 &) ; sleep 2
+            adb shell am start -n io.github.moneyisjesus.twa/com.moneyisjesus.registerrage.MainActivity --ez rh_no_appopen true
             sleep 50
-            adb exec-out screencap -p > shots/1-start-screen.png
-            adb shell input tap 540 1680
-            sleep 3
-            adb exec-out screencap -p > shots/2-playing.png
-            for i in $(seq 1 70); do adb shell input tap $((300 + (i * 97) % 500)) $((1350 + (i * 61) % 450)); sleep 0.6; done
+            adb exec-out screencap -p > shots/1-start.png
+            adb shell input tap 380 1010
+            sleep 2
+            adb shell input text "Buy%smilk"
+            adb shell input keyevent KEYCODE_ENTER
+            sleep 2
+            adb shell input tap 380 1010
+            sleep 1
+            adb shell input text "Call%sthe%sdentist"
+            adb shell input keyevent KEYCODE_ENTER
+            sleep 2
+            adb shell input keyevent KEYCODE_BACK
+            sleep 2
+            adb exec-out screencap -p > shots/2-two-tasks.png
+            adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1 || true
+            adb pull /sdcard/ui.xml shots/ui.xml || true
+            adb shell am start -n io.github.moneyisjesus.twa/com.moneyisjesus.registerrage.MainActivity --es rh_test_ad appopen
             sleep 8
-            adb exec-out screencap -p > shots/3-end-screen.png
-            adb shell am start -n com.moneyisjesus.registerrage/.MainActivity --es rh_test_ad rewarded
-            sleep 10
-            adb exec-out screencap -p > shots/4-rewarded-ad.png
-            sleep 30
-            adb exec-out screencap -p > shots/5-rewarded-later.png
+            adb exec-out screencap -p > shots/3-app-open-ad.png
             adb shell input keyevent KEYCODE_BACK
             sleep 4
-            adb shell am start -n com.moneyisjesus.registerrage/.MainActivity --es rh_test_ad interstitial
-            sleep 8
-            adb exec-out screencap -p > shots/6-interstitial-ad.png
-            sleep 40
-            adb shell input keyevent KEYCODE_BACK
-            sleep 4
-            adb exec-out screencap -p > shots/7-after-ads.png
-            adb shell am start -n com.moneyisjesus.registerrage/.MainActivity --es rh_test_ad appopen
-            sleep 6
-            adb exec-out screencap -p > shots/8-app-open-ad.png
-            sleep 4
+            adb exec-out screencap -p > shots/4-after-ad.png
             adb pull /sdcard/demo.mp4 shots/demo.mp4 || true
             adb logcat -d -s RetailHellAds:V Ads:V > shots/ads-log.txt || true
             adb logcat -d -s chromium:I > shots/web-console.txt || true
@@ -109,15 +105,15 @@ jobs:
       - uses: actions/download-artifact@v4
         with:
           path: dl
-      - name: Push outputs to the android-out-ads branch
+      - name: Push outputs to the easysave-out branch
         run: |
           mkdir pub && cd pub
           git init -q
-          git checkout -q -b android-out-ads
+          git checkout -q -b easysave-out
           cp ../dl/outputs/bundle/release/app-release.aab . || true
           cp ../dl/outputs/apk/debug/app-debug.apk . || true
           mkdir -p shots && cp -r ../dl/emulator-shots/. shots/ 2>/dev/null || true
           echo "run ${GITHUB_RUN_ID} sha ${GITHUB_SHA}" > BUILD.txt
           git add -A
           git -c user.name=github-actions -c user.email=actions@users.noreply.github.com commit -q -m "Build outputs for ${GITHUB_SHA}"
-          git push -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${GITHUB_REPOSITORY}.git" android-out-ads
+          git push -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${GITHUB_REPOSITORY}.git" easysave-out

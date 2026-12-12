@@ -27,7 +27,7 @@ import androidx.webkit.WebViewAssetLoader;
 import androidx.webkit.WebViewClientCompat;
 
 /**
- * Retail Hell runs entirely inside this app: the game files are bundled in the
+ * EasySave runs entirely inside this app: its files are bundled in the
  * app's assets and shown in the app's own WebView. No browser is opened. The only
  * internet use is Google's ad SDK (see Ads).
  */
@@ -48,15 +48,15 @@ public class MainActivity extends ComponentActivity {
         // The game on top, with a strip underneath for the banner ad (hidden until one loads).
         LinearLayout root = new LinearLayout(this);
         root.setOrientation(LinearLayout.VERTICAL);
-        root.setBackgroundColor(Color.parseColor("#E2342B"));
+        root.setBackgroundColor(Color.parseColor("#667EEA"));
 
         web = new WebView(this);
-        web.setBackgroundColor(Color.parseColor("#241A2E"));
+        web.setBackgroundColor(Color.parseColor("#F8FAFC"));
         web.setOverScrollMode(View.OVER_SCROLL_NEVER);
         root.addView(web, new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f));
         FrameLayout bannerBox = new FrameLayout(this);
-        bannerBox.setBackgroundColor(Color.parseColor("#241A2E"));
+        bannerBox.setBackgroundColor(Color.WHITE);
         bannerBox.setVisibility(View.GONE);
         root.addView(bannerBox, new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
@@ -69,7 +69,6 @@ public class MainActivity extends ComponentActivity {
             v.setPadding(i.left, i.top, i.right, i.bottom);
             return WindowInsetsCompat.CONSUMED;
         });
-        hideSystemBars();
 
         WebSettings s = web.getSettings();
         s.setJavaScriptEnabled(true);
@@ -155,7 +154,6 @@ public class MainActivity extends ComponentActivity {
     @Override
     public void onWindowFocusChanged(boolean hasFocus) {
         super.onWindowFocusChanged(hasFocus);
-        if (hasFocus) hideSystemBars();
     }
 
     @Override

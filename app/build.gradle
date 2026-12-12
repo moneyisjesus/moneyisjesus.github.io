@@ -3,11 +3,11 @@ android {
     namespace 'com.moneyisjesus.registerrage'
     compileSdk 36
     defaultConfig {
-        applicationId 'com.moneyisjesus.registerrage'
+        applicationId 'io.github.moneyisjesus.twa'
         minSdk 24
         targetSdk 36
-        versionCode 7
-        versionName '1.2.0'
+        versionCode 3
+        versionName '1.1.0'
         // AdMob IDs live in gradle.properties. Debug builds always use Google's test ads.
         manifestPlaceholders = [admobAppId: project.property('ADMOB_APP_ID')]
         buildConfigField 'String', 'ADMOB_INTERSTITIAL_ID', '"' + project.property('ADMOB_INTERSTITIAL_ID') + '"'
@@ -20,8 +20,8 @@ android {
         release { minifyEnabled false }
         debug {
             manifestPlaceholders = [admobAppId: 'ca-app-pub-3940256099942544~3347511713']
-            buildConfigField 'String', 'ADMOB_INTERSTITIAL_ID', '"ca-app-pub-3940256099942544/1033173712"'
-            buildConfigField 'String', 'ADMOB_REWARDED_ID', '"ca-app-pub-3940256099942544/5224354917"'
+            buildConfigField 'String', 'ADMOB_INTERSTITIAL_ID', '""'
+            buildConfigField 'String', 'ADMOB_REWARDED_ID', '""'
             buildConfigField 'String', 'ADMOB_BANNER_ID', '"ca-app-pub-3940256099942544/9214589741"'
             buildConfigField 'String', 'ADMOB_APPOPEN_ID', '"ca-app-pub-3940256099942544/9257395921"'
         }
