@@ -1,7 +1,7 @@
 {
-  "name": "B.C.LOWY 喜劇作品集散地",
-  "short_name": "B.C.LOWY",
-  "description": "B.C.LOWY 的最新文章、分類、搜尋和收藏。",
+  "name": "趣聞速遞",
+  "short_name": "趣聞速遞",
+  "description": "網路趣聞與大馬新聞：最新文章、分類、搜尋和收藏。",
   "id": "./",
   "start_url": "./",
   "scope": "./",

@@ -4,6 +4,13 @@
 const BLOG = 'https://bclowychinese.blogspot.com';
 const PAGE = 150;
 
+// Sections that always have a tab, right after 最新, even before the blog has posts for them.
+// A blog post lands in the section when it carries the section's name or one of these labels.
+const PINNED = { '大馬新聞': ['大馬新聞', '大马新闻', '馬來西亞', '马来西亚', '大馬', '大马', 'Malaysia', 'Malaysia news'] };
+const PINNED_OF = {};
+Object.entries(PINNED).forEach(([name, labels]) => labels.forEach(l => { PINNED_OF[l.toLowerCase()] = name; }));
+const canon = label => PINNED_OF[String(label).trim().toLowerCase()] || label;
+
 // ---------- ads ----------
 // Ads stay off until an AdSense publisher ID and ad-unit IDs are filled in here.
 // client looks like 'ca-pub-1234567890123456'; each slot is the 10-digit ad-unit ID from AdSense.
@@ -105,7 +112,7 @@ function parse(e) {
     url: (e.link || []).find(l => l.rel === 'alternate')?.href || BLOG,
     date: e.published.$t,
     updated: e.updated?.$t || e.published.$t,
-    labels: (e.category || []).map(c => c.term),
+    labels: [...new Set((e.category || []).map(c => canon(c.term)))],
     thumb: e.media$thumbnail?.url || firstImg(html),
     html,
     text: toText(html).slice(0, 4000)
@@ -144,7 +151,7 @@ function labelCounts() {
   return Object.entries(c).sort((a, b) => b[1] - a[1]);
 }
 function renderSections() {
-  const names = ['最新', ...labelCounts().map(([l]) => l)];
+  const names = ['最新', ...Object.keys(PINNED), ...labelCounts().map(([l]) => l).filter(l => !(l in PINNED))];
   $('#sections').innerHTML = names.map(n => `<button class="sec${n === section ? ' active' : ''}" data-sec="${esc(n)}">${esc(n)}</button>`).join('');
 }
 function metaHtml(p) {
@@ -180,7 +187,7 @@ function rowsHtml(rest, from, to) {
 function renderFeed() {
   const { list, lead, tiles, rest } = layout();
   const feed = $('#feed');
-  if (!list.length) { feed.innerHTML = '<div class="empty">這個分類還沒有文章。</div>'; return; }
+  if (!list.length) { feed.innerHTML = `<div class="empty">${section in PINNED ? esc(section) + '還沒有文章，稍後再來看看。' : '這個分類還沒有文章。'}</div>`; return; }
   feed.innerHTML =
     (lead ? `<button class="hero" data-post="${posts.indexOf(lead)}"><img src="${esc(sized(lead.thumb, 960))}" alt="">
       <span class="cap"><h2>${esc(lead.title)}</h2><span class="meta">${lead.labels[0] ? `<span>${esc(lead.labels[0])}</span>` : ''}<span>${ago(lead.date)}</span></span></span></button>` : '')
@@ -199,7 +206,9 @@ function showMore() {
   fillAds(rows);
 }
 function renderCats() {
-  $('#cats').innerHTML = labelCounts().map(([l, n]) => `<button class="cat" data-cat="${esc(l)}">${esc(l)}<span>${n} 篇</span></button>`).join('')
+  const counts = labelCounts();
+  const cats = [...Object.keys(PINNED).map(n => [n, (counts.find(([l]) => l === n) || [n, 0])[1]]), ...counts.filter(([l]) => !(l in PINNED))];
+  $('#cats').innerHTML = cats.map(([l, n]) => `<button class="cat" data-cat="${esc(l)}">${esc(l)}<span>${n} 篇</span></button>`).join('')
     || '<div class="empty">還沒有分類。</div>';
 }
 function renderSaved() {
@@ -347,7 +356,7 @@ $('#ad-privacy').onclick = e => { e.preventDefault(); tellApp('showPrivacyOption
 setFont(fontSize);
 window.bcAdState();
 history.replaceState(null, '', location.pathname + (adPreview ? '?adpreview' : ''));
-posts = store.get('posts', []);
+posts = store.get('posts', []).map(p => ({ ...p, labels: [...new Set((p.labels || []).map(canon))] }));
 if (posts.length) { renderSections(); renderFeed(); }
 refresh();
 if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
