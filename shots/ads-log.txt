@@ -1,0 +1,65 @@
+--------- beginning of main
+12-12 10:14:43.286  1451  1521 I Ads     : Parental control value is stale. Refreshing.
+12-12 10:14:43.287  1451  1521 W Ads     : Play store is not installed or the service for parental controls is not available.
+12-12 10:14:43.291  1451  1521 I Ads     : Initialized AdMob in container 23.18.18 (190800-535401451)
+12-12 10:14:58.973  4404  4404 I Ads     : JS: The jsLoaded GMSG has been sent (https://googleads.g.doubleclick.net/mads/static/sdk/native/sdk-core-v40.html:1121)
+12-12 10:14:59.973  4404  4404 I RetailHellAds: AdMob ready
+12-12 10:15:00.246  4404  4746 I Ads     : This request is sent from a test device.
+12-12 10:15:01.350  4404  4604 W Ads     : Invoke Firebase method getInstance error.
+12-12 10:15:01.354  4404  4604 W Ads     : The Google Mobile Ads SDK will not integrate with Firebase. Admob/Firebase integration requires the latest Firebase SDK jar, but Firebase SDK is either missing or out of date
+12-12 10:15:01.450  1451  3210 I Ads     : Initialized AdMob in container 23.18.18 (190800-535401451)
+12-12 10:15:01.917  4404  4746 I Ads     : This request is sent from a test device.
+12-12 10:15:02.216  4404  4607 W Ads     : Not retrying to fetch app settings
+12-12 10:15:02.615  4404  4746 I Ads     : This request is sent from a test device.
+12-12 10:15:03.021  4404  4654 W Ads     : Not retrying to fetch app settings
+12-12 10:15:03.714  4404  4746 I Ads     : This request is sent from a test device.
+12-12 10:15:03.950  4404  4735 W Ads     : Not retrying to fetch app settings
+12-12 10:15:04.422  4404  4404 I Ads     : JS: The jsLoaded GMSG has been sent (https://googleads.g.doubleclick.net/mads/static/mad/sdk/native/production/sdk-core-v40-impl.js?n=true&lv=sdk_20190107_RC02:1114)
+12-12 10:15:04.554  4404  4734 I Ads     : SDK version: afma-sdk-a-v252130000.252130000.0
+12-12 10:15:04.558  4404  4734 I Ads     : HTTP timeout: 60000 milliseconds.
+12-12 10:15:04.604  4404  4404 I Ads     : Received log message: <Google:HTML> You are currently using version 252130000.252130000.0 of the SDK, which is out of date. Please consider updating your SDK to the most recent SDK version to get the latest features and bug fixes. The latest SDK can be installed from https://goo.gle/android-install-instructions. More information about the SDK deprecation schedule is available at https://developers.google.com/admob/android/deprecation.
+12-12 10:15:04.720  4404  4738 I Ads     : SDK version: afma-sdk-a-v252130000.252130000.0
+12-12 10:15:04.721  4404  4738 I Ads     : HTTP timeout: 60000 milliseconds.
+12-12 10:15:04.850  4404  4404 I Ads     : Received log message: <Google:HTML> You are currently using version 252130000.252130000.0 of the SDK, which is out of date. Please consider updating your SDK to the most recent SDK version to get the latest features and bug fixes. The latest SDK can be installed from https://goo.gle/android-install-instructions. More information about the SDK deprecation schedule is available at https://developers.google.com/admob/android/deprecation.
+12-12 10:15:04.979  4404  4742 I Ads     : SDK version: afma-sdk-a-v252130000.252130000.0
+12-12 10:15:04.980  4404  4742 I Ads     : HTTP timeout: 60000 milliseconds.
+12-12 10:15:05.148  4404  4739 I Ads     : SDK version: afma-sdk-a-v252130000.252130000.0
+12-12 10:15:05.149  4404  4739 I Ads     : HTTP timeout: 60000 milliseconds.
+12-12 10:15:14.268  4404  4404 I Ads     : JS: The jsLoaded GMSG has been sent (https://googleads.g.doubleclick.net/mads/static/sdk/native/sdk-core-v40.html:1121)
+12-12 10:15:15.234  4404  4404 I RetailHellAds: banner loaded
+12-12 10:15:15.931  4404  4404 I RetailHellAds: interstitial loaded
+12-12 10:15:16.852  4404  4404 I RetailHellAds: app open loaded
+12-12 10:15:17.756  4404  4404 E Ads     : JS: Refused to get unsafe header "X-Afma-Gcache-IsGcacheHit" (https://www.gstatic.com/mysidia/f93868bf1251b364fbba1b0f84f98505.js?tag=addon/rewarded_video:502)
+12-12 10:15:17.756  4404  4404 E Ads     : JS: Refused to get unsafe header "X-Afma-Gcache-IsDownloaded" (https://www.gstatic.com/mysidia/f93868bf1251b364fbba1b0f84f98505.js?tag=addon/rewarded_video:502)
+12-12 10:15:17.756  4404  4404 E Ads     : JS: Refused to get unsafe header "X-Afma-Gcache-CachedBytes" (https://www.gstatic.com/mysidia/f93868bf1251b364fbba1b0f84f98505.js?tag=addon/rewarded_video:502)
+12-12 10:15:17.756  4404  4404 E Ads     : JS: Refused to get unsafe header "X-Afma-Gcache-IsGcacheHit" (https://www.gstatic.com/mysidia/f93868bf1251b364fbba1b0f84f98505.js?tag=addon/rewarded_video:502)
+12-12 10:15:17.756  4404  4404 E Ads     : JS: Refused to get unsafe header "X-Afma-Gcache-IsDownloaded" (https://www.gstatic.com/mysidia/f93868bf1251b364fbba1b0f84f98505.js?tag=addon/rewarded_video:502)
+12-12 10:15:17.756  4404  4404 E Ads     : JS: Refused to get unsafe header "X-Afma-Gcache-CachedBytes" (https://www.gstatic.com/mysidia/f93868bf1251b364fbba1b0f84f98505.js?tag=addon/rewarded_video:502)
+12-12 10:15:20.279  4404  4404 I RetailHellAds: rewarded loaded
+12-12 10:17:05.335  4404  4404 I RetailHellAds: reward earned
+12-12 10:17:25.255  4404  4404 I Ads     : This request is sent from a test device.
+12-12 10:17:25.376  4404  4404 I Ads     : Received log message: <Google:HTML> You are currently using version 252130000.252130000.0 of the SDK, which is out of date. Please consider updating your SDK to the most recent SDK version to get the latest features and bug fixes. The latest SDK can be installed from https://goo.gle/android-install-instructions. More information about the SDK deprecation schedule is available at https://developers.google.com/admob/android/deprecation.
+12-12 10:17:25.394  4404  8008 I Ads     : SDK version: afma-sdk-a-v252130000.252130000.0
+12-12 10:17:25.395  4404  8008 I Ads     : HTTP timeout: 60000 milliseconds.
+12-12 10:17:26.943  4404  4404 I RetailHellAds: banner loaded
+12-12 10:17:34.246  4404  4746 I Ads     : This request is sent from a test device.
+12-12 10:17:35.438  4404  8032 I Ads     : SDK version: afma-sdk-a-v252130000.252130000.0
+12-12 10:17:35.439  4404  8032 I Ads     : HTTP timeout: 60000 milliseconds.
+12-12 10:17:42.396  4404  4404 E Ads     : JS: Refused to get unsafe header "X-Afma-Gcache-IsGcacheHit" (https://imasdk.googleapis.com/admob/sdkloader/gma_vast_video_player_20261210_00.0/simid_player_core.js:570)
+12-12 10:17:42.398  4404  4404 E Ads     : JS: Refused to get unsafe header "X-Afma-Gcache-IsDownloaded" (https://imasdk.googleapis.com/admob/sdkloader/gma_vast_video_player_20261210_00.0/simid_player_core.js:570)
+12-12 10:17:42.399  4404  4404 E Ads     : JS: Refused to get unsafe header "X-Afma-Gcache-CachedBytes" (https://imasdk.googleapis.com/admob/sdkloader/gma_vast_video_player_20261210_00.0/simid_player_core.js:570)
+12-12 10:17:42.402  4404  4404 E Ads     : JS: Refused to get unsafe header "X-Afma-Gcache-IsGcacheHit" (https://imasdk.googleapis.com/admob/sdkloader/gma_vast_video_player_20261210_00.0/simid_player_core.js:570)
+12-12 10:17:42.403  4404  4404 E Ads     : JS: Refused to get unsafe header "X-Afma-Gcache-IsDownloaded" (https://imasdk.googleapis.com/admob/sdkloader/gma_vast_video_player_20261210_00.0/simid_player_core.js:570)
+12-12 10:17:42.403  4404  4404 E Ads     : JS: Refused to get unsafe header "X-Afma-Gcache-CachedBytes" (https://imasdk.googleapis.com/admob/sdkloader/gma_vast_video_player_20261210_00.0/simid_player_core.js:570)
+12-12 10:17:42.966  4404  4404 I RetailHellAds: rewarded loaded
+12-12 10:17:43.683  4404  4404 E Ads     : JS: Refused to get unsafe header "X-Afma-Gcache-IsGcacheHit" (https://imasdk.googleapis.com/admob/sdkloader/gma_vast_video_player_20261210_00.0/simid_player_core.js:570)
+12-12 10:17:43.684  4404  4404 E Ads     : JS: Refused to get unsafe header "X-Afma-Gcache-IsDownloaded" (https://imasdk.googleapis.com/admob/sdkloader/gma_vast_video_player_20261210_00.0/simid_player_core.js:570)
+12-12 10:17:43.684  4404  4404 E Ads     : JS: Refused to get unsafe header "X-Afma-Gcache-CachedBytes" (https://imasdk.googleapis.com/admob/sdkloader/gma_vast_video_player_20261210_00.0/simid_player_core.js:570)
+12-12 10:17:43.780  4404  4404 E Ads     : JS: Refused to get unsafe header "X-Afma-Gcache-IsGcacheHit" (https://imasdk.googleapis.com/admob/sdkloader/gma_vast_video_player_20261210_00.0/simid_player_core.js:570)
+12-12 10:17:43.781  4404  4404 E Ads     : JS: Refused to get unsafe header "X-Afma-Gcache-IsDownloaded" (https://imasdk.googleapis.com/admob/sdkloader/gma_vast_video_player_20261210_00.0/simid_player_core.js:570)
+12-12 10:17:43.781  4404  4404 E Ads     : JS: Refused to get unsafe header "X-Afma-Gcache-CachedBytes" (https://imasdk.googleapis.com/admob/sdkloader/gma_vast_video_player_20261210_00.0/simid_player_core.js:570)
+12-12 10:18:26.605  4404  4746 I Ads     : This request is sent from a test device.
+12-12 10:18:27.495  4404  4404 I Ads     : Received log message: <Google:HTML> You are currently using version 252130000.252130000.0 of the SDK, which is out of date. Please consider updating your SDK to the most recent SDK version to get the latest features and bug fixes. The latest SDK can be installed from https://goo.gle/android-install-instructions. More information about the SDK deprecation schedule is available at https://developers.google.com/admob/android/deprecation.
+12-12 10:18:27.499  4404  8288 I Ads     : SDK version: afma-sdk-a-v252130000.252130000.0
+12-12 10:18:27.505  4404  8288 I Ads     : HTTP timeout: 60000 milliseconds.
+12-12 10:18:29.616  4404  4404 I RetailHellAds: interstitial loaded
