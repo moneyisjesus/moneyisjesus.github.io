@@ -13,6 +13,7 @@ import android.webkit.WebResourceResponse;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.widget.FrameLayout;
+import android.widget.LinearLayout;
 
 import androidx.activity.ComponentActivity;
 import androidx.activity.OnBackPressedCallback;
@@ -44,14 +45,21 @@ public class MainActivity extends ComponentActivity {
         super.onCreate(savedInstanceState);
         WindowCompat.setDecorFitsSystemWindows(getWindow(), false);
 
-        FrameLayout root = new FrameLayout(this);
+        // The game on top, with a strip underneath for the banner ad (hidden until one loads).
+        LinearLayout root = new LinearLayout(this);
+        root.setOrientation(LinearLayout.VERTICAL);
         root.setBackgroundColor(Color.parseColor("#E2342B"));
 
         web = new WebView(this);
         web.setBackgroundColor(Color.parseColor("#241A2E"));
         web.setOverScrollMode(View.OVER_SCROLL_NEVER);
-        root.addView(web, new FrameLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
+        root.addView(web, new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f));
+        FrameLayout bannerBox = new FrameLayout(this);
+        bannerBox.setBackgroundColor(Color.parseColor("#241A2E"));
+        bannerBox.setVisibility(View.GONE);
+        root.addView(bannerBox, new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
         setContentView(root);
 
         // Keep the game clear of the camera cutout and any visible system bars.
@@ -98,7 +106,7 @@ public class MainActivity extends ComponentActivity {
         });
 
         // Google ads (AdMob). The game reaches them through window.RHAds.
-        ads = new Ads(this, web);
+        ads = new Ads(this, web, bannerBox);
         web.addJavascriptInterface(ads.bridge(), "RHAds");
 
         getOnBackPressedDispatcher().addCallback(this, new OnBackPressedCallback(true) {
@@ -117,6 +125,8 @@ public class MainActivity extends ComponentActivity {
         } else {
             web.loadUrl(START_URL);
         }
+        if (BuildConfig.DEBUG && getIntent() != null
+                && getIntent().getBooleanExtra("rh_no_appopen", false)) ads.autoAppOpen = false;
         ads.start();
         handleTestIntent(getIntent());
     }
@@ -133,6 +143,7 @@ public class MainActivity extends ComponentActivity {
         String t = intent.getStringExtra("rh_test_ad");
         if ("interstitial".equals(t)) ads.showInterstitial();
         else if ("rewarded".equals(t)) ads.showRewarded();
+        else if ("appopen".equals(t)) ads.showAppOpen();
     }
 
     private void hideSystemBars() {
@@ -154,7 +165,20 @@ public class MainActivity extends ComponentActivity {
     }
 
     @Override
+    protected void onStart() {
+        super.onStart();
+        if (ads != null) ads.onStart();
+    }
+
+    @Override
+    protected void onStop() {
+        if (ads != null) ads.onStop();
+        super.onStop();
+    }
+
+    @Override
     protected void onPause() {
+        if (ads != null) ads.onPause();
         web.onPause();
         super.onPause();
     }
@@ -163,10 +187,12 @@ public class MainActivity extends ComponentActivity {
     protected void onResume() {
         super.onResume();
         web.onResume();
+        if (ads != null) ads.onResume();
     }
 
     @Override
     protected void onDestroy() {
+        if (ads != null) ads.onDestroy();
         if (web != null) {
             web.destroy();
         }

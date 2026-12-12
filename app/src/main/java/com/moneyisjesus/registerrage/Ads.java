@@ -3,14 +3,21 @@ package com.moneyisjesus.registerrage;
 import android.app.Activity;
 import android.os.Handler;
 import android.os.Looper;
+import android.util.DisplayMetrics;
 import android.util.Log;
+import android.view.View;
+import android.widget.FrameLayout;
 import android.webkit.JavascriptInterface;
 import android.webkit.WebView;
 
 import androidx.annotation.NonNull;
 
 import com.google.android.gms.ads.AdError;
+import com.google.android.gms.ads.AdListener;
 import com.google.android.gms.ads.AdRequest;
+import com.google.android.gms.ads.AdSize;
+import com.google.android.gms.ads.AdView;
+import com.google.android.gms.ads.appopen.AppOpenAd;
 import com.google.android.gms.ads.FullScreenContentCallback;
 import com.google.android.gms.ads.LoadAdError;
 import com.google.android.gms.ads.MobileAds;
@@ -28,8 +35,11 @@ import java.util.concurrent.atomic.AtomicBoolean;
  * Google AdMob for Retail Hell.
  *
  * - Asks for ad consent where the law needs it (EU/UK etc.) using Google's consent form.
+ * - Banner: along the bottom of the menu, results and staff-record screens. It is
+ *   hidden while a shift is being played, so nobody taps it by accident.
+ * - App open: when the app is opened, or brought back after a while away.
  * - Interstitial: shown between shifts, when the game asks for it.
- * - Rewarded: the player can choose to watch one to double a shift's takings.
+ * - Rewarded: the player can choose to watch one for a bonus.
  *
  * The game talks to this class through window.RHAds and gets answers back through
  * window.rhAdDone(kind, ok) and window.rhAdState().
@@ -38,8 +48,14 @@ public final class Ads {
     private static final String TAG = "RetailHellAds";
     private static final long RETRY_MS = 30_000;
 
+    private static final long APP_OPEN_MAX_AGE_MS = 4 * 60 * 60 * 1000L; // Google's limit
+    private static final long APP_OPEN_AWAY_MS = 30_000;   // only after 30s+ away
+    private static final long APP_OPEN_GAP_MS = 60_000;    // and 60s+ since any full-screen ad
+    private static final long APP_OPEN_LAUNCH_MS = 8_000;  // launch ad only if ready this fast
+
     private final Activity act;
     private final WebView web;
+    private final FrameLayout bannerBox;
     private final Handler main = new Handler(Looper.getMainLooper());
     private final AtomicBoolean started = new AtomicBoolean(false);
 
@@ -49,9 +65,20 @@ public final class Ads {
     private volatile RewardedAd rewarded;
     private boolean loadingInterstitial, loadingRewarded, showing;
 
-    Ads(Activity act, WebView web) {
+    private AdView banner;
+    private boolean bannerLoaded;
+    private volatile boolean playing;
+    private AppOpenAd appOpen;
+    private boolean loadingAppOpen;
+    private long appOpenLoadedAt, lastFullScreenAt, stoppedAt;
+    private final long createdAt = System.currentTimeMillis();
+    private boolean launchAdPending = true;
+    boolean autoAppOpen = true; // the emulator test turns this off
+
+    Ads(Activity act, WebView web, FrameLayout bannerBox) {
         this.act = act;
         this.web = web;
+        this.bannerBox = bannerBox;
     }
 
     Object bridge() {
@@ -87,6 +114,8 @@ public final class Ads {
             Log.i(TAG, "AdMob ready");
             loadInterstitial();
             loadRewarded();
+            loadBanner();
+            loadAppOpen();
         }))).start();
     }
 
@@ -135,6 +164,142 @@ public final class Ads {
         });
     }
 
+    /* ---------- Banner ---------- */
+
+    private void loadBanner() {
+        if (!ready || banner != null || act.isFinishing()) return;
+        DisplayMetrics dm = act.getResources().getDisplayMetrics();
+        int widthPx = bannerBox.getWidth() > 0 ? bannerBox.getWidth() : dm.widthPixels;
+        int widthDp = Math.max(280, (int) (widthPx / dm.density));
+        banner = new AdView(act);
+        banner.setAdUnitId(BuildConfig.ADMOB_BANNER_ID);
+        banner.setAdSize(AdSize.getCurrentOrientationAnchoredAdaptiveBannerAdSize(act, widthDp));
+        banner.setAdListener(new AdListener() {
+            @Override
+            public void onAdLoaded() {
+                bannerLoaded = true;
+                Log.i(TAG, "banner loaded");
+                updateBanner();
+            }
+
+            @Override
+            public void onAdFailedToLoad(@NonNull LoadAdError e) {
+                Log.w(TAG, "banner failed to load: " + e.getMessage());
+            }
+        });
+        bannerBox.addView(banner, new FrameLayout.LayoutParams(
+                FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.WRAP_CONTENT));
+        banner.loadAd(request());
+    }
+
+    /** The banner is only on screen between shifts, never during play. */
+    private void updateBanner() {
+        boolean show = bannerLoaded && !playing;
+        bannerBox.setVisibility(show ? View.VISIBLE : View.GONE);
+        if (banner != null) {
+            if (show) banner.resume();
+            else banner.pause();
+        }
+    }
+
+    void setPlaying(boolean p) {
+        playing = p;
+        if (p) launchAdPending = false;
+        updateBanner();
+    }
+
+    /* ---------- App open ---------- */
+
+    private void loadAppOpen() {
+        if (!ready || appOpen != null || loadingAppOpen || act.isFinishing()) return;
+        loadingAppOpen = true;
+        AppOpenAd.load(act, BuildConfig.ADMOB_APPOPEN_ID, request(), new AppOpenAd.AppOpenAdLoadCallback() {
+            @Override
+            public void onAdLoaded(@NonNull AppOpenAd ad) {
+                loadingAppOpen = false;
+                appOpen = ad;
+                appOpenLoadedAt = System.currentTimeMillis();
+                Log.i(TAG, "app open loaded");
+                // Launch ad: only if it was ready quickly and the player hasn't started a shift.
+                if (autoAppOpen && launchAdPending
+                        && System.currentTimeMillis() - createdAt <= APP_OPEN_LAUNCH_MS) {
+                    showAppOpen();
+                }
+                launchAdPending = false;
+            }
+
+            @Override
+            public void onAdFailedToLoad(@NonNull LoadAdError e) {
+                loadingAppOpen = false;
+                launchAdPending = false;
+                Log.w(TAG, "app open failed to load: " + e.getMessage());
+                main.postDelayed(Ads.this::loadAppOpen, RETRY_MS);
+            }
+        });
+    }
+
+    void showAppOpen() {
+        AppOpenAd ad = appOpen;
+        if (ad == null || showing || playing || !act.hasWindowFocus()) return;
+        if (System.currentTimeMillis() - appOpenLoadedAt > APP_OPEN_MAX_AGE_MS) {
+            appOpen = null;
+            loadAppOpen();
+            return;
+        }
+        appOpen = null;
+        showing = true;
+        ad.setFullScreenContentCallback(new FullScreenContentCallback() {
+            @Override
+            public void onAdDismissedFullScreenContent() {
+                fullScreenClosed();
+                loadAppOpen();
+            }
+
+            @Override
+            public void onAdFailedToShowFullScreenContent(@NonNull AdError e) {
+                showing = false;
+                Log.w(TAG, "app open failed to show: " + e.getMessage());
+                loadAppOpen();
+            }
+        });
+        Log.i(TAG, "app open showing");
+        ad.show(act);
+    }
+
+    private void fullScreenClosed() {
+        showing = false;
+        lastFullScreenAt = System.currentTimeMillis();
+    }
+
+    /* ---------- Activity lifecycle ---------- */
+
+    void onStop() {
+        if (!showing) stoppedAt = System.currentTimeMillis();
+    }
+
+    void onStart() {
+        long now = System.currentTimeMillis();
+        boolean wasAway = stoppedAt > 0 && now - stoppedAt >= APP_OPEN_AWAY_MS;
+        stoppedAt = 0;
+        if (autoAppOpen && wasAway && now - lastFullScreenAt >= APP_OPEN_GAP_MS) {
+            // Wait for the window to be back in front before showing.
+            main.postDelayed(this::showAppOpen, 400);
+        }
+    }
+
+    void onResume() {
+        if (banner != null && !playing) banner.resume();
+    }
+
+    void onPause() {
+        if (banner != null) banner.pause();
+    }
+
+    void onDestroy() {
+        main.removeCallbacksAndMessages(null);
+        if (banner != null) banner.destroy();
+    }
+
     void showInterstitial() {
         InterstitialAd ad = interstitial;
         if (ad == null || showing) {
@@ -147,7 +312,7 @@ public final class Ads {
         ad.setFullScreenContentCallback(new FullScreenContentCallback() {
             @Override
             public void onAdDismissedFullScreenContent() {
-                showing = false;
+                fullScreenClosed();
                 done("interstitial", true);
                 loadInterstitial();
             }
@@ -176,7 +341,7 @@ public final class Ads {
         ad.setFullScreenContentCallback(new FullScreenContentCallback() {
             @Override
             public void onAdDismissedFullScreenContent() {
-                showing = false;
+                fullScreenClosed();
                 done("rewarded", earned[0]);
                 loadRewarded();
             }
@@ -210,6 +375,12 @@ public final class Ads {
         @JavascriptInterface
         public boolean rewardedReady() {
             return rewarded != null;
+        }
+
+        /** The game says when a shift starts and ends, so the banner stays out of play. */
+        @JavascriptInterface
+        public void setPlaying(boolean p) {
+            main.post(() -> Ads.this.setPlaying(p));
         }
 
         @JavascriptInterface

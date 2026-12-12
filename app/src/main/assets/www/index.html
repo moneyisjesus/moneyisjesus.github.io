@@ -201,6 +201,7 @@ body{height:100%;overflow:hidden;margin:0;background:linear-gradient(var(--sale)
         </ul>
         <p class="fine">3 warnings and you're fired. Land punches in a row to build a combo, up to x5.</p>
         <button class="btn" id="startBtn" type="button">Clock on</button>
+        <button class="btn-2 btn-ad" id="headBtn" type="button" hidden><span class="ad-tag">AD</span>Watch an ad to start with $500 in the till</button>
         <button class="btn-2" id="recordBtn" type="button">Staff record</button>
         <p class="best" id="bestStart">No shifts worked yet</p>
         <p class="legal"><a href="privacy.html">Privacy policy</a><span id="adPrivWrap" hidden> · <button class="btn-link" id="adPrivBtn" type="button">Ad privacy</button></span></p>
@@ -214,6 +215,7 @@ body{height:100%;overflow:hidden;margin:0;background:linear-gradient(var(--sale)
           <div class="feed" id="feed"><div class="receipt" id="receipt"></div></div>
         </div>
         <button class="btn-2 btn-ad" id="doubleBtn" type="button" hidden><span class="ad-tag">AD</span>Watch an ad to double your takings</button>
+        <button class="btn-2 btn-ad" id="headBtn2" type="button" hidden><span class="ad-tag">AD</span>Watch an ad to start the next shift with $500</button>
         <button class="btn" id="againBtn" type="button">Clock on again</button>
         <button class="btn-2" id="recordBtn2" type="button">Staff record</button>
       </div>
@@ -673,12 +675,13 @@ cv.addEventListener('contextmenu', e => e.preventDefault());
 function startGame(){
   SFX.init(); SFX.ding();
   resetStats();
-  adBonus = 0; updateDoubleBtn();
-  score = 0; warnings = 0; streak = 0; maxMult = 1; elapsed = 0; spawnT = 700; lastTxn = '$0';
+  adBonus = 0; headUsed = headStart; headStart = 0;
+  score = headUsed; warnings = 0; streak = 0; maxMult = 1; elapsed = 0; spawnT = 700; lastTxn = '$0';
   events = []; floats = []; bursts = []; parts = [];
   for (const c of customers) if (c.slot >= 0 && !c.dead && c.state !== 'leaving') { c.state = 'leaving'; c.t = 0; }
   startScreen.hidden = true; endScreen.hidden = true; recordScreen.hidden = true;
   mode = 'play';
+  updateDoubleBtn(); adPlaying(true);
   setCombo(1); updatePips();
   stamp('DOORS OPEN', C.nice);
 }
@@ -711,6 +714,7 @@ function buildReceipt(isBest, bestVal){
     ['Nice customers punched', stats.nicePunched, -200 * stats.nicePunched],
     ['1-star reviews', stats.escaped, 0]
   ];
+  if (headUsed > 0) rows.push(['Ad bonus · head start', 1, headUsed]);
   if (adBonus > 0) rows.push(['Ad bonus · takings x2', 1, adBonus]);
   const gst = score > 0 ? score / 11 : 0;
   const fired = endReason === 'fired';
@@ -812,7 +816,7 @@ function showReceipt(){
   feedEl.classList.remove('printing'); void feedEl.offsetWidth; feedEl.classList.add('printing');
   mode = 'over'; attractT = 1200;
   SFX.print(); renderBest();
-  adShifts++; updateDoubleBtn();
+  adShifts++; updateDoubleBtn(); adPlaying(false);
 }
 function renderBest(){
   const best = Number(store.get(KEY_BEST, '0')) || 0;
@@ -822,11 +826,15 @@ $('startBtn').addEventListener('click', startGame);
 $('againBtn').addEventListener('click', clockOnAgain);
 
 /* ---------- Ads (Android app only; window.RHAds comes from the app) ---------- */
-// Between-shift ad: at most one every 2 shifts and 2 minutes. Never during play.
+// Between-shift ad: after every shift, but not within 45s of another full-screen ad.
+// The banner shows on the menu, results and record screens. No ads during play.
 const ads = window.RHAds || null;
-const AD_EVERY = 2, AD_GAP = 120000;
-let adBonus = 0, adShifts = 0, lastAdAt = Date.now(), adBusy = false;
+const AD_EVERY = 1, AD_GAP = 45000, HEAD_START = 500;
+let adBonus = 0, adShifts = 0, lastAdAt = 0, adBusy = false, adWant = '';
+let headStart = 0, headUsed = 0;
 const doubleBtn = $('doubleBtn'), adPrivWrap = $('adPrivWrap');
+const headBtn = $('headBtn'), headBtn2 = $('headBtn2');
+function adPlaying(p){ try { if (ads && ads.setPlaying) ads.setPlaying(!!p); } catch(e){} }
 function adCall(fn){ try { return ads ? ads[fn]() : false; } catch(e){ return false; } }
 function clockOnAgain(){
   if (adBusy) return;
@@ -839,7 +847,12 @@ function clockOnAgain(){
 }
 function updateDoubleBtn(){
   if (!doubleBtn) return;
-  doubleBtn.hidden = !(ads && mode === 'over' && adBonus === 0 && score > 0 && adCall('rewardedReady'));
+  const ready = !!ads && !adBusy && adCall('rewardedReady');
+  const canDouble = ready && mode === 'over' && adBonus === 0 && score > 0;
+  doubleBtn.hidden = !canDouble;
+  // One ad button at a time on the results screen: double first, then the head start.
+  headBtn2.hidden = !(ready && mode === 'over' && !canDouble && headStart === 0);
+  headBtn.hidden = !(ready && mode === 'attract' && headStart === 0);
 }
 function applyDouble(){
   if (adBonus > 0 || score <= 0) return;
@@ -859,17 +872,25 @@ window.rhAdDone = function(kind, ok){
   adBusy = false;
   if (ok) lastAdAt = Date.now();
   if (kind === 'interstitial') startGame();
-  else if (kind === 'rewarded') { if (ok) applyDouble(); updateDoubleBtn(); }
+  else if (kind === 'rewarded') {
+    const want = adWant; adWant = '';
+    if (ok && want === 'head') { headStart = HEAD_START; adShifts = 0; closeRecord(false); startGame(); }
+    else if (ok) applyDouble();
+    updateDoubleBtn();
+  }
 };
 window.rhAdState = function(){
   updateDoubleBtn();
   if (adPrivWrap) adPrivWrap.hidden = !adCall('privacyOptionsRequired');
 };
-if (doubleBtn) doubleBtn.addEventListener('click', () => {
+function watchRewarded(want){
   if (adBusy) return;
-  adBusy = true; doubleBtn.hidden = true;
+  adBusy = true; adWant = want; updateDoubleBtn();
   adCall('showRewarded');
-});
+}
+if (doubleBtn) doubleBtn.addEventListener('click', () => watchRewarded('double'));
+headBtn.addEventListener('click', () => watchRewarded('head'));
+headBtn2.addEventListener('click', () => watchRewarded('head'));
 $('adPrivBtn').addEventListener('click', () => adCall('showPrivacyOptions'));
 window.rhAdState();
 function renderMute(){

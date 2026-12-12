@@ -62,7 +62,7 @@ jobs:
             adb shell input keyevent KEYCODE_HOME
             sleep 3
             (adb shell screenrecord --bit-rate 4000000 --time-limit 180 /sdcard/demo.mp4 &) ; sleep 2
-            adb shell monkey -p com.moneyisjesus.registerrage -c android.intent.category.LAUNCHER 1
+            adb shell am start -n com.moneyisjesus.registerrage/.MainActivity --ez rh_no_appopen true
             sleep 15
             adb exec-out screencap -p > shots/1-start-screen.png
             adb shell input tap 540 1680
@@ -81,7 +81,14 @@ jobs:
             adb shell am start -n com.moneyisjesus.registerrage/.MainActivity --es rh_test_ad interstitial
             sleep 8
             adb exec-out screencap -p > shots/6-interstitial-ad.png
-            sleep 50
+            sleep 40
+            adb shell input keyevent KEYCODE_BACK
+            sleep 4
+            adb exec-out screencap -p > shots/7-after-ads.png
+            adb shell am start -n com.moneyisjesus.registerrage/.MainActivity --es rh_test_ad appopen
+            sleep 6
+            adb exec-out screencap -p > shots/8-app-open-ad.png
+            sleep 4
             adb pull /sdcard/demo.mp4 shots/demo.mp4 || true
             adb logcat -d -s RetailHellAds:V Ads:V > shots/ads-log.txt || true
             adb logcat -d -s chromium:I > shots/web-console.txt || true
