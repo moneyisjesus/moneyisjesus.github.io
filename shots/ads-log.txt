@@ -1,0 +1,43 @@
+--------- beginning of main
+12-12 12:00:32.265  1465  3510 I Ads     : Parental control value is stale. Refreshing.
+12-12 12:00:32.279  1465  3510 W Ads     : Play store is not installed or the service for parental controls is not available.
+12-12 12:00:32.280  1465  3510 I Ads     : Initialized AdMob in container 23.18.18 (190800-535401451)
+12-12 12:00:48.352  1465  4878 I Ads     : Initialized AdMob in container 23.18.18 (190800-535401451)
+12-12 12:01:47.458  6332  6332 I Ads     : JS: The jsLoaded GMSG has been sent (https://googleads.g.doubleclick.net/mads/static/sdk/native/sdk-core-v40.html:1121)
+12-12 12:01:47.511  6332  6332 I BCLowyAds: AdMob ready
+12-12 12:01:47.523  6332  6489 I Ads     : This request is sent from a test device.
+12-12 12:01:47.743  6332  6454 W Ads     : Invoke Firebase method getInstance error.
+12-12 12:01:47.743  6332  6454 W Ads     : The Google Mobile Ads SDK will not integrate with Firebase. Admob/Firebase integration requires the latest Firebase SDK jar, but Firebase SDK is either missing or out of date
+12-12 12:01:47.763  6332  6466 W Ads     : Not retrying to fetch app settings
+12-12 12:01:48.016  6332  6332 I Ads     : JS: The jsLoaded GMSG has been sent (https://googleads.g.doubleclick.net/mads/static/mad/sdk/native/production/sdk-core-v40-impl.js?n=true&lv=sdk_20190107_RC02:1114)
+12-12 12:01:48.028  6332  6332 I Ads     : Received log message: <Google:HTML> You are currently using version 252130000.252130000.0 of the SDK, which is out of date. Please consider updating your SDK to the most recent SDK version to get the latest features and bug fixes. The latest SDK can be installed from https://goo.gle/android-install-instructions. More information about the SDK deprecation schedule is available at https://developers.google.com/admob/android/deprecation.
+12-12 12:01:48.058  6332  6454 I Ads     : SDK version: afma-sdk-a-v252130000.252130000.0
+12-12 12:01:48.058  6332  6454 I Ads     : HTTP timeout: 60000 milliseconds.
+12-12 12:01:48.718  6332  6489 I Ads     : This request is sent from a test device.
+12-12 12:01:48.743  6332  6483 W Ads     : Not retrying to fetch app settings
+12-12 12:01:48.780  6332  6465 I Ads     : SDK version: afma-sdk-a-v252130000.252130000.0
+12-12 12:01:48.780  6332  6465 I Ads     : HTTP timeout: 60000 milliseconds.
+12-12 12:01:50.092  6332  6489 I Ads     : This request is sent from a test device.
+12-12 12:01:50.122  6332  6458 W Ads     : Not retrying to fetch app settings
+12-12 12:01:50.817  6332  6332 I Ads     : Received log message: <Google:HTML> You are currently using version 252130000.252130000.0 of the SDK, which is out of date. Please consider updating your SDK to the most recent SDK version to get the latest features and bug fixes. The latest SDK can be installed from https://goo.gle/android-install-instructions. More information about the SDK deprecation schedule is available at https://developers.google.com/admob/android/deprecation.
+12-12 12:01:50.828  6332  6463 I Ads     : SDK version: afma-sdk-a-v252130000.252130000.0
+12-12 12:01:50.828  6332  6463 I Ads     : HTTP timeout: 60000 milliseconds.
+12-12 12:01:51.004  6332  6332 I Ads     : JS: The jsLoaded GMSG has been sent (https://googleads.g.doubleclick.net/mads/static/sdk/native/sdk-core-v40.html:1121)
+12-12 12:01:51.149  6332  6332 I BCLowyAds: app open loaded
+12-12 12:01:51.171  6332  6332 I BCLowyAds: banner loaded
+12-12 12:01:52.394  6332  6332 I BCLowyAds: interstitial loaded
+12-12 12:02:35.067  6332  6332 I BCLowyAds: interstitial showing
+12-12 12:03:01.173  6332  6332 I Ads     : This request is sent from a test device.
+12-12 12:03:01.237  6332  6713 I Ads     : SDK version: afma-sdk-a-v252130000.252130000.0
+12-12 12:03:01.237  6332  6713 I Ads     : HTTP timeout: 60000 milliseconds.
+12-12 12:03:02.578  6332  6332 I BCLowyAds: banner loaded
+12-12 12:03:08.442  6332  6489 I Ads     : This request is sent from a test device.
+12-12 12:03:08.781  6332  6332 I Ads     : Received log message: <Google:HTML> You are currently using version 252130000.252130000.0 of the SDK, which is out of date. Please consider updating your SDK to the most recent SDK version to get the latest features and bug fixes. The latest SDK can be installed from https://goo.gle/android-install-instructions. More information about the SDK deprecation schedule is available at https://developers.google.com/admob/android/deprecation.
+12-12 12:03:08.807  6332  6716 I Ads     : SDK version: afma-sdk-a-v252130000.252130000.0
+12-12 12:03:08.807  6332  6716 I Ads     : HTTP timeout: 60000 milliseconds.
+12-12 12:03:09.904  6332  6332 I BCLowyAds: interstitial loaded
+12-12 12:03:12.442  6332  6332 I BCLowyAds: app open showing
+12-12 12:03:18.804  6332  6489 I Ads     : This request is sent from a test device.
+12-12 12:03:19.278  6332  6708 I Ads     : SDK version: afma-sdk-a-v252130000.252130000.0
+12-12 12:03:19.278  6332  6708 I Ads     : HTTP timeout: 60000 milliseconds.
+12-12 12:03:20.720  6332  6332 I BCLowyAds: app open loaded

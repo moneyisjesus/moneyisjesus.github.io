@@ -1,0 +1,34 @@
+--------- beginning of main
+12-12 12:00:19.054  1714  2421 W chromium: [1212/120019.054228:WARNING:dns_config_service_android.cc(81)] Failed to read DnsConfig.
+12-12 12:00:34.754  3709  3709 I chromium: [INFO:CONSOLE(99)] "Unrecognized feature: 'web-share'.", source: https://appassets.androidplatform.net/assets/www/app.js (99)
+12-12 12:01:22.962  3709  3709 I chromium: [INFO:CONSOLE(0)] "Error with Permissions-Policy header: Unrecognized feature: 'ch-ua-form-factors'.", source:  (0)
+12-12 12:01:23.084  3709  3709 I chromium: [INFO:CONSOLE(0)] "Error with Permissions-Policy header: Unrecognized feature: 'ch-ua-form-factors'.", source:  (0)
+12-12 12:01:25.202  3709  3709 I chromium: [INFO:CONSOLE(1)] "Failed to create WebGPU Context Provider", source:  (1)
+12-12 12:01:25.217  3709  3709 I chromium: [INFO:CONSOLE(1)] "Failed to create WebGPU Context Provider", source:  (1)
+12-12 12:01:46.350  6332  6332 E chromium: [ERROR:page_load_metrics_update_dispatcher.cc(178)] Invalid first_paint (unset) for first_image_paint 0.743 s
+12-12 12:01:46.350  6332  6332 E chromium: [ERROR:page_load_metrics_update_dispatcher.cc(178)] Invalid first_paint (unset) for first_image_paint 0.743 s
+12-12 12:01:46.350  6332  6332 I chromium: [INFO:CONSOLE(99)] "Unrecognized feature: 'web-share'.", source: https://appassets.androidplatform.net/assets/www/app.js (99)
+12-12 12:01:46.351  6332  6332 E chromium: [ERROR:page_load_metrics_update_dispatcher.cc(178)] Invalid first_paint (unset) for first_image_paint 0.743 s
+12-12 12:01:46.664  6332  6332 E chromium: [ERROR:page_load_metrics_update_dispatcher.cc(178)] Invalid first_paint 1.288 s for first_image_paint 0.743 s
+12-12 12:01:46.704  6332  6332 E chromium: [ERROR:page_load_metrics_update_dispatcher.cc(178)] Invalid first_paint 1.288 s for first_image_paint 0.743 s
+12-12 12:01:46.826  6332  6332 E chromium: [ERROR:page_load_metrics_update_dispatcher.cc(178)] Invalid first_paint 1.288 s for first_image_paint 0.743 s
+12-12 12:01:46.995  6332  6332 E chromium: [ERROR:page_load_metrics_update_dispatcher.cc(178)] Invalid first_paint 1.288 s for first_image_paint 0.743 s
+12-12 12:01:47.164  6332  6332 E chromium: [ERROR:page_load_metrics_update_dispatcher.cc(178)] Invalid first_paint 1.288 s for first_image_paint 0.743 s
+12-12 12:01:47.458  6332  6332 I chromium: [INFO:CONSOLE(1121)] "The jsLoaded GMSG has been sent", source: https://googleads.g.doubleclick.net/mads/static/sdk/native/sdk-core-v40.html (1121)
+12-12 12:01:47.628  6332  6332 E chromium: [ERROR:page_load_metrics_update_dispatcher.cc(178)] Invalid first_paint 1.288 s for first_image_paint 0.743 s
+12-12 12:01:47.746  6332  6332 E chromium: [ERROR:page_load_metrics_update_dispatcher.cc(178)] Invalid first_paint 1.288 s for first_image_paint 0.743 s
+12-12 12:01:47.851  6332  6332 E chromium: [ERROR:page_load_metrics_update_dispatcher.cc(178)] Invalid first_paint 1.288 s for first_image_paint 0.743 s
+12-12 12:01:48.016  6332  6332 I chromium: [INFO:CONSOLE(1114)] "The jsLoaded GMSG has been sent", source: https://googleads.g.doubleclick.net/mads/static/mad/sdk/native/production/sdk-core-v40-impl.js?n=true&lv=sdk_20190107_RC02 (1114)
+12-12 12:01:48.057  6332  6332 E chromium: [ERROR:page_load_metrics_update_dispatcher.cc(178)] Invalid first_paint 1.288 s for first_image_paint 0.743 s
+12-12 12:01:48.449  6332  6332 E chromium: [ERROR:page_load_metrics_update_dispatcher.cc(178)] Invalid first_paint 1.288 s for first_image_paint 0.743 s
+12-12 12:01:51.004  6332  6332 I chromium: [INFO:CONSOLE(1121)] "The jsLoaded GMSG has been sent", source: https://googleads.g.doubleclick.net/mads/static/sdk/native/sdk-core-v40.html (1121)
+12-12 12:01:51.607  6332  6332 E chromium: [ERROR:page_load_metrics_update_dispatcher.cc(178)] Invalid first_paint 1.288 s for first_image_paint 0.743 s
+12-12 12:01:51.609  6332  6332 E chromium: [ERROR:page_load_metrics_update_dispatcher.cc(178)] Invalid first_paint 1.288 s for first_image_paint 0.743 s
+12-12 12:01:52.271  6332  6332 E chromium: [ERROR:page_load_metrics_update_dispatcher.cc(178)] Invalid first_paint 1.288 s for first_image_paint 0.743 s
+12-12 12:02:25.049  6332  6332 E chromium: [ERROR:page_load_metrics_update_dispatcher.cc(178)] Invalid first_paint 1.288 s for first_image_paint 0.743 s
+12-12 12:02:25.196  6332  6332 I chromium: [INFO:CONSOLE(0)] "Error with Permissions-Policy header: Unrecognized feature: 'ch-ua-form-factors'.", source:  (0)
+12-12 12:02:25.208  6332  6332 I chromium: [INFO:CONSOLE(0)] "Error with Permissions-Policy header: Unrecognized feature: 'ch-ua-form-factors'.", source:  (0)
+12-12 12:02:25.290  6332  6332 E chromium: [ERROR:page_load_metrics_update_dispatcher.cc(178)] Invalid first_paint 1.288 s for first_image_paint 0.743 s
+12-12 12:02:26.873  6332  6332 I chromium: [INFO:CONSOLE(1)] "Failed to create WebGPU Context Provider", source:  (1)
+12-12 12:02:26.878  6332  6332 I chromium: [INFO:CONSOLE(1)] "Failed to create WebGPU Context Provider", source:  (1)
+12-12 12:02:32.136  6332  6332 E chromium: [ERROR:page_load_metrics_update_dispatcher.cc(178)] Invalid first_paint 1.288 s for first_image_paint 0.743 s
