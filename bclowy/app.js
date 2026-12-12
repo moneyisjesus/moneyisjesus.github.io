@@ -3,6 +3,53 @@
 // Posts come straight from the Blogger feed of bclowychinese.blogspot.com (JSONP, no server needed).
 const BLOG = 'https://bclowychinese.blogspot.com';
 const PAGE = 150;
+
+// ---------- ads ----------
+// Ads stay off until an AdSense publisher ID and ad-unit IDs are filled in here.
+// client looks like 'ca-pub-1234567890123456'; each slot is the 10-digit ad-unit ID from AdSense.
+// A slot left empty simply shows no ad in that position.
+const ADS = {
+  client: '',
+  slots: {
+    top: '',         // banner under the lead stories on the home page
+    feed: '',        // box between every 5 stories in the list
+    articleTop: '',  // banner under an article's headline
+    articleMid: '',  // box in the middle of a long article
+    articleEnd: '',  // box at the end of an article
+    related: ''      // box inside the "more stories" list under an article
+  }
+};
+const FEED_AD_EVERY = 5;
+const AD_SHAPE = { top: 'banner', articleTop: 'banner', feed: 'box', articleMid: 'box', articleEnd: 'box', related: 'box' };
+// Open the app with ?adpreview at the end of the address to see where every ad position sits.
+const adPreview = new URLSearchParams(location.search).has('adpreview');
+const adsOn = /^ca-pub-\d+$/.test(ADS.client);
+const asked = new WeakSet();
+
+function ad(kind) {
+  const shape = AD_SHAPE[kind];
+  if (adPreview) {
+    return `<div class="ad ad-${shape}"><span class="ad-label">廣告</span><div class="ad-demo">${shape === 'banner' ? '橫幅廣告位置' : '大矩形廣告位置'}</div></div>`;
+  }
+  if (!adsOn || !ADS.slots[kind]) return '';
+  return `<div class="ad ad-${shape}"><span class="ad-label">廣告</span><ins class="adsbygoogle" style="display:block" data-ad-client="${ADS.client}" data-ad-slot="${ADS.slots[kind]}" data-ad-format="${shape === 'banner' ? 'horizontal' : 'rectangle'}" data-full-width-responsive="true"></ins></div>`;
+}
+function fillAds(root) {
+  if (!adsOn || adPreview) return;
+  root.querySelectorAll('ins.adsbygoogle').forEach(el => {
+    if (asked.has(el)) return;
+    asked.add(el);
+    try { (window.adsbygoogle = window.adsbygoogle || []).push({}); } catch { /* blocked */ }
+  });
+}
+if (adsOn && !adPreview) {
+  const s = document.createElement('script');
+  s.async = true; s.crossOrigin = 'anonymous';
+  s.src = 'https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=' + ADS.client;
+  document.head.appendChild(s);
+}
+
+// ---------- helpers ----------
 const $ = s => document.querySelector(s);
 const store = {
   get(k, d) { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch { return d; } },
@@ -44,6 +91,7 @@ function parse(e) {
     title: e.title?.$t || '（無標題）',
     url: (e.link || []).find(l => l.rel === 'alternate')?.href || BLOG,
     date: e.published.$t,
+    updated: e.updated?.$t || e.published.$t,
     labels: (e.category || []).map(c => c.term),
     thumb: e.media$thumbnail?.url || firstImg(html),
     html,
@@ -64,6 +112,7 @@ async function loadPosts() {
   }
   return all.sort((a, b) => b.date.localeCompare(a.date));
 }
+const signature = list => list.map(p => p.id + '|' + (p.updated || p.date)).join('\n');
 
 // ---------- time ----------
 function ago(iso) {
@@ -85,24 +134,56 @@ function renderSections() {
   const names = ['最新', ...labelCounts().map(([l]) => l)];
   $('#sections').innerHTML = names.map(n => `<button class="sec${n === section ? ' active' : ''}" data-sec="${esc(n)}">${esc(n)}</button>`).join('');
 }
+function metaHtml(p) {
+  return `<span class="meta">${p.labels[0] ? `<span class="tag">${esc(p.labels[0])}</span>` : ''}<span>${ago(p.date)}</span></span>`;
+}
 function itemHtml(p) {
-  const i = posts.indexOf(p);
-  return `<button class="item" data-post="${i}">
-    <span class="txt"><h3>${esc(p.title)}</h3>
-      <span class="meta">${p.labels[0] ? `<span class="tag">${esc(p.labels[0])}</span>` : ''}<span>${ago(p.date)}</span></span></span>
+  return `<button class="item" data-post="${posts.indexOf(p)}">
+    <span class="txt"><h3>${esc(p.title)}</h3>${metaHtml(p)}</span>
     ${p.thumb ? `<img src="${esc(sized(p.thumb, 320))}" alt="" loading="lazy">` : ''}
   </button>`;
 }
-function renderFeed() {
+function tileHtml(p) {
+  return `<button class="tile" data-post="${posts.indexOf(p)}"><img src="${esc(sized(p.thumb, 480))}" alt="" loading="lazy">
+    <h3>${esc(p.title)}</h3>${metaHtml(p)}</button>`;
+}
+// Home page layout: one big lead story, two picture stories, then the list.
+function layout() {
   const list = section === '最新' ? posts : posts.filter(p => p.labels.includes(section));
-  if (!list.length) { $('#feed').innerHTML = '<div class="empty">這個分類還沒有文章。</div>'; return; }
-  const [top, ...rest] = list;
-  const heroImg = top.thumb ? sized(top.thumb, 960) : '';
-  $('#feed').innerHTML = (heroImg ? `<button class="hero" data-post="${posts.indexOf(top)}"><img src="${esc(heroImg)}" alt="">
-      <span class="cap"><h2>${esc(top.title)}</h2><span class="meta">${top.labels[0] ? esc(top.labels[0]) + ' · ' : ''}${ago(top.date)}</span></span></button>`
-      : `<div class="list">${itemHtml(top)}</div><div style="height:10px"></div>`)
-    + (rest.length ? `<div class="list">${rest.slice(0, shown).map(itemHtml).join('')}</div>` : '')
+  const lead = list[0] && list[0].thumb ? list[0] : null;
+  let rest = lead ? list.slice(1) : list;
+  let tiles = [];
+  if (lead && rest.length >= 3 && rest[0].thumb && rest[1].thumb) { tiles = rest.slice(0, 2); rest = rest.slice(2); }
+  return { list, lead, tiles, rest };
+}
+function rowsHtml(rest, from, to) {
+  let html = '';
+  for (let i = from; i < Math.min(to, rest.length); i++) {
+    html += itemHtml(rest[i]);
+    if ((i + 1) % FEED_AD_EVERY === 0 && i + 1 < rest.length) html += ad('feed');
+  }
+  return html;
+}
+function renderFeed() {
+  const { list, lead, tiles, rest } = layout();
+  const feed = $('#feed');
+  if (!list.length) { feed.innerHTML = '<div class="empty">這個分類還沒有文章。</div>'; return; }
+  feed.innerHTML =
+    (lead ? `<button class="hero" data-post="${posts.indexOf(lead)}"><img src="${esc(sized(lead.thumb, 960))}" alt="">
+      <span class="cap"><h2>${esc(lead.title)}</h2><span class="meta">${lead.labels[0] ? `<span>${esc(lead.labels[0])}</span>` : ''}<span>${ago(lead.date)}</span></span></span></button>` : '')
+    + (tiles.length ? `<div class="pair">${tiles.map(tileHtml).join('')}</div>` : '')
+    + ad('top')
+    + (rest.length ? `<div class="list" id="rows">${rowsHtml(rest, 0, shown)}</div>` : '')
     + (rest.length > shown ? '<button class="more" id="more">載入更多</button>' : '');
+  fillAds(feed);
+}
+function showMore() {
+  const { rest } = layout();
+  const rows = $('#rows'); if (!rows) return;
+  rows.insertAdjacentHTML('beforeend', rowsHtml(rest, shown, shown + 20));
+  shown += 20;
+  if (shown >= rest.length) $('#more')?.remove();
+  fillAds(rows);
 }
 function renderCats() {
   $('#cats').innerHTML = labelCounts().map(([l, n]) => `<button class="cat" data-cat="${esc(l)}">${esc(l)}<span>${n} 篇</span></button>`).join('')
@@ -117,7 +198,7 @@ function runSearch() {
   const q = $('#q').value.trim().toLowerCase();
   if (!q) { $('#results').innerHTML = ''; return; }
   const list = posts.filter(p => p.title.toLowerCase().includes(q) || p.text.toLowerCase().includes(q) || p.labels.some(l => l.toLowerCase().includes(q)));
-  $('#results').innerHTML = list.length ? `<p class="meta" style="margin:0 4px 8px">找到 ${list.length} 篇</p><div class="list">${list.map(itemHtml).join('')}</div>`
+  $('#results').innerHTML = list.length ? `<p class="meta count">找到 ${list.length} 篇</p><div class="list">${list.map(itemHtml).join('')}</div>`
     : '<div class="empty">找不到相關文章。</div>';
 }
 
@@ -138,20 +219,38 @@ function clean(html) {
       else { el.removeAttribute('width'); el.removeAttribute('height'); el.classList.add('embed'); el.setAttribute('allowfullscreen', ''); }
     }
   });
+  // A long article gets one ad half-way down, between two blocks of the post.
+  let box = doc.body;
+  while (box.children.length === 1 && box.firstElementChild.tagName === 'DIV') box = box.firstElementChild;
+  const blocks = [...box.children];
+  if (blocks.length >= 6) blocks[Math.floor(blocks.length / 2) - 1].insertAdjacentHTML('afterend', ad('articleMid'));
   return doc.body.innerHTML;
+}
+function related(p) {
+  const same = posts.filter(x => x !== p && x.labels.some(l => p.labels.includes(l)));
+  const others = posts.filter(x => x !== p && !same.includes(x));
+  return [...same, ...others].slice(0, 6);
 }
 function openPost(i, push = true) {
   const p = posts[i]; if (!p) return;
+  const wasOpen = !$('#reader').hidden;
   current = p;
-  $('#reader-body').innerHTML = `<h1>${esc(p.title)}</h1>
+  const more = related(p);
+  const body = $('#reader-body');
+  body.innerHTML = `<h1>${esc(p.title)}</h1>
     <div class="meta">${p.labels.map(l => `<span class="tag">${esc(l)}</span>`).join('')}<span>${ago(p.date)}</span></div>
+    ${ad('articleTop')}
     <div class="content">${clean(p.html)}</div>
-    <a class="orig" href="${esc(p.url)}" target="_blank" rel="noopener">在部落格開啟原文 ›</a>`;
+    <a class="orig" href="${esc(p.url)}" target="_blank" rel="noopener">在部落格開啟原文 ›</a>
+    ${ad('articleEnd')}
+    ${more.length ? `<section class="related"><h2>更多文章</h2><div class="list">${more.slice(0, 3).map(itemHtml).join('')}${more.length > 3 ? ad('related') : ''}${more.slice(3).map(itemHtml).join('')}</div></section>` : ''}`;
+  fillAds(body);
   $('#save').classList.toggle('on', saved.includes(p.id));
   $('#save').textContent = saved.includes(p.id) ? '★' : '☆';
   $('#reader').hidden = false; $('#reader').scrollTop = 0;
   document.body.style.overflow = 'hidden';
-  if (push) history.pushState({ post: i }, '', '#post-' + i);
+  // Going from one article to the next replaces the entry, so Back always returns to the list.
+  if (push) history[wasOpen ? 'replaceState' : 'pushState']({ post: i }, '', '#post-' + i);
 }
 function closePost() {
   $('#reader').hidden = true; document.body.style.overflow = ''; current = null;
@@ -183,11 +282,11 @@ document.addEventListener('click', e => {
   const t = e.target;
   const tab = t.closest('.tabs button'); if (tab) return show(tab.dataset.view);
   const sec = t.closest('[data-sec]');
-  if (sec) { section = sec.dataset.sec; shown = 20; renderSections(); renderFeed(); sec.scrollIntoView({ inline: 'center', block: 'nearest' }); window.scrollTo(0, 0); return; }
+  if (sec) { section = sec.dataset.sec; shown = 20; renderSections(); renderFeed(); $(`[data-sec="${CSS.escape(section)}"]`)?.scrollIntoView({ inline: 'center', block: 'nearest' }); window.scrollTo(0, 0); return; }
   const cat = t.closest('[data-cat]');
   if (cat) { section = cat.dataset.cat; shown = 20; show('home'); renderSections(); renderFeed(); return; }
   const post = t.closest('[data-post]'); if (post) return openPost(+post.dataset.post);
-  if (t.closest('#more')) { shown += 20; return renderFeed(); }
+  if (t.closest('#more')) return showMore();
 });
 $('#close').onclick = () => history.back();
 $('#font-up').onclick = () => setFont(fontSize + 2);
@@ -213,9 +312,14 @@ $('#search-form').onsubmit = e => { e.preventDefault(); runSearch(); $('#q').blu
 async function refresh(spin = false) {
   if (spin) $('#refresh').classList.add('spin');
   try {
-    posts = await loadPosts();
+    const fresh = await loadPosts();
+    // Redraw only when the blog actually changed, so the page (and its ads) don't reload for nothing.
+    const changed = signature(fresh) !== signature(posts);
+    if (changed && current) current = fresh.find(p => p.id === current.id) || current;
+    posts = fresh;
     store.set('posts', posts);
-    renderSections(); renderFeed();
+    if (changed) { renderSections(); renderFeed(); }
+    else if (spin) toast('已是最新');
   } catch {
     if (!posts.length) $('#feed').innerHTML = '<div class="error">無法載入文章，請檢查網路連線後再試。</div>';
     else toast('離線中，顯示上次載入的文章');
@@ -225,7 +329,7 @@ $('#refresh').onclick = () => refresh(true);
 
 // ---------- start ----------
 setFont(fontSize);
-history.replaceState(null, '', location.pathname);
+history.replaceState(null, '', location.pathname + (adPreview ? '?adpreview' : ''));
 posts = store.get('posts', []);
 if (posts.length) { renderSections(); renderFeed(); }
 refresh();
