@@ -27,6 +27,8 @@ const ADS = {
   }
 };
 const FEED_AD_EVERY = 5;
+// Telegram channel readers can join. The button shows under an article unless the post already links to it.
+const TELEGRAM = 'https://t.me/eatguanews';
 const AD_SHAPE = { top: 'banner', articleTop: 'banner', feed: 'box', articleMid: 'box', articleEnd: 'box', related: 'box' };
 // Open the app with ?adpreview at the end of the address to see where every ad position sits.
 const adPreview = new URLSearchParams(location.search).has('adpreview');
@@ -264,6 +266,7 @@ function openPost(i, push = true) {
     ${ad('articleTop')}
     <div class="content">${clean(p.html)}</div>
     <a class="orig" href="${esc(p.url)}" target="_blank" rel="noopener">在部落格開啟原文 ›</a>
+    ${p.html.includes('t.me/eatguanews') ? '' : `<a class="tg" href="${TELEGRAM}" target="_blank" rel="noopener"><span>想更快看到大馬新聞？</span><b>加入 Telegram 頻道</b></a>`}
     ${ad('articleEnd')}
     ${more.length ? `<section class="related"><h2>更多文章</h2><div class="list">${more.slice(0, 3).map(itemHtml).join('')}${more.length > 3 ? ad('related') : ''}${more.slice(3).map(itemHtml).join('')}</div></section>` : ''}`;
   fillAds(body);

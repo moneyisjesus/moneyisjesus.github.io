@@ -119,3 +119,6 @@ main { max-width: 760px; margin: 0 auto; background: var(--surface); min-height:
 .tabs button.active { color: var(--link); font-weight: 700; }
 .toast { position: fixed; left: 50%; bottom: calc(var(--tabbar) + 16px); transform: translateX(-50%); z-index: 40; background: var(--text); color: var(--surface); padding: 9px 14px; border-radius: 10px; font-size: 14px; }
 #ad-privacy-wrap:has(#ad-privacy[hidden]) { display: none; }
+
+.tg { display: flex; flex-direction: column; gap: 2px; margin: 14px 0 4px; padding: 12px 14px; border-radius: 8px; background: var(--band); color: var(--text); text-decoration: none; font-size: 15px; }
+.tg b { color: var(--link); font-weight: 700; }
