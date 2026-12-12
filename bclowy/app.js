@@ -49,6 +49,19 @@ if (adsOn && !adPreview) {
   document.head.appendChild(s);
 }
 
+// ---------- Android app ----------
+// Inside the Android app, window.BCAds is provided by the app itself (Google AdMob).
+// In a browser it doesn't exist and these calls do nothing.
+const appAds = window.BCAds || null;
+function tellApp(fn) {
+  try { if (appAds && typeof appAds[fn] === 'function') return appAds[fn](); } catch { /* not in the app */ }
+}
+// Where the law requires it, the app offers a link to change ad privacy choices.
+window.bcAdState = function () {
+  const link = document.getElementById('ad-privacy');
+  if (link) link.hidden = !tellApp('privacyOptionsRequired');
+};
+
 // ---------- helpers ----------
 const $ = s => document.querySelector(s);
 const store = {
@@ -253,7 +266,9 @@ function openPost(i, push = true) {
   if (push) history[wasOpen ? 'replaceState' : 'pushState']({ post: i }, '', '#post-' + i);
 }
 function closePost() {
+  const wasOpen = !$('#reader').hidden;
   $('#reader').hidden = true; document.body.style.overflow = ''; current = null;
+  if (wasOpen) tellApp('articleClosed'); // the app may show a full-screen ad between articles
 }
 window.addEventListener('popstate', e => {
   if (e.state && Number.isInteger(e.state.post)) openPost(e.state.post, false); else closePost();
@@ -326,9 +341,11 @@ async function refresh(spin = false) {
   } finally { $('#refresh').classList.remove('spin'); }
 }
 $('#refresh').onclick = () => refresh(true);
+$('#ad-privacy').onclick = e => { e.preventDefault(); tellApp('showPrivacyOptions'); };
 
 // ---------- start ----------
 setFont(fontSize);
+window.bcAdState();
 history.replaceState(null, '', location.pathname + (adPreview ? '?adpreview' : ''));
 posts = store.get('posts', []);
 if (posts.length) { renderSections(); renderFeed(); }
