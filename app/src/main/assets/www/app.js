@@ -4,6 +4,13 @@
 const BLOG = 'https://bclowychinese.blogspot.com';
 const PAGE = 150;
 
+// Sections that always have a tab, right after 最新, even before the blog has posts for them.
+// A blog post lands in the section when it carries the section's name or one of these labels.
+const PINNED = { '大馬新聞': ['大馬新聞', '大马新闻', '馬來西亞', '马来西亚', '大馬', '大马', 'Malaysia', 'Malaysia news'] };
+const PINNED_OF = {};
+Object.entries(PINNED).forEach(([name, labels]) => labels.forEach(l => { PINNED_OF[l.toLowerCase()] = name; }));
+const canon = label => PINNED_OF[String(label).trim().toLowerCase()] || label;
+
 // ---------- ads ----------
 // Ads stay off until an AdSense publisher ID and ad-unit IDs are filled in here.
 // client looks like 'ca-pub-1234567890123456'; each slot is the 10-digit ad-unit ID from AdSense.
@@ -20,6 +27,8 @@ const ADS = {
   }
 };
 const FEED_AD_EVERY = 5;
+// Telegram channel readers can join. The button shows under an article unless the post already links to it.
+const TELEGRAM = 'https://t.me/eatguanews';
 const AD_SHAPE = { top: 'banner', articleTop: 'banner', feed: 'box', articleMid: 'box', articleEnd: 'box', related: 'box' };
 // Open the app with ?adpreview at the end of the address to see where every ad position sits.
 const adPreview = new URLSearchParams(location.search).has('adpreview');
@@ -105,7 +114,7 @@ function parse(e) {
     url: (e.link || []).find(l => l.rel === 'alternate')?.href || BLOG,
     date: e.published.$t,
     updated: e.updated?.$t || e.published.$t,
-    labels: (e.category || []).map(c => c.term),
+    labels: [...new Set((e.category || []).map(c => canon(c.term)))],
     thumb: e.media$thumbnail?.url || firstImg(html),
     html,
     text: toText(html).slice(0, 4000)
@@ -144,7 +153,7 @@ function labelCounts() {
   return Object.entries(c).sort((a, b) => b[1] - a[1]);
 }
 function renderSections() {
-  const names = ['最新', ...labelCounts().map(([l]) => l)];
+  const names = ['最新', ...Object.keys(PINNED), ...labelCounts().map(([l]) => l).filter(l => !(l in PINNED))];
   $('#sections').innerHTML = names.map(n => `<button class="sec${n === section ? ' active' : ''}" data-sec="${esc(n)}">${esc(n)}</button>`).join('');
 }
 function metaHtml(p) {
@@ -180,7 +189,7 @@ function rowsHtml(rest, from, to) {
 function renderFeed() {
   const { list, lead, tiles, rest } = layout();
   const feed = $('#feed');
-  if (!list.length) { feed.innerHTML = '<div class="empty">這個分類還沒有文章。</div>'; return; }
+  if (!list.length) { feed.innerHTML = `<div class="empty">${section in PINNED ? esc(section) + '還沒有文章，稍後再來看看。' : '這個分類還沒有文章。'}</div>`; return; }
   feed.innerHTML =
     (lead ? `<button class="hero" data-post="${posts.indexOf(lead)}"><img src="${esc(sized(lead.thumb, 960))}" alt="">
       <span class="cap"><h2>${esc(lead.title)}</h2><span class="meta">${lead.labels[0] ? `<span>${esc(lead.labels[0])}</span>` : ''}<span>${ago(lead.date)}</span></span></span></button>` : '')
@@ -199,7 +208,9 @@ function showMore() {
   fillAds(rows);
 }
 function renderCats() {
-  $('#cats').innerHTML = labelCounts().map(([l, n]) => `<button class="cat" data-cat="${esc(l)}">${esc(l)}<span>${n} 篇</span></button>`).join('')
+  const counts = labelCounts();
+  const cats = [...Object.keys(PINNED).map(n => [n, (counts.find(([l]) => l === n) || [n, 0])[1]]), ...counts.filter(([l]) => !(l in PINNED))];
+  $('#cats').innerHTML = cats.map(([l, n]) => `<button class="cat" data-cat="${esc(l)}">${esc(l)}<span>${n} 篇</span></button>`).join('')
     || '<div class="empty">還沒有分類。</div>';
 }
 function renderSaved() {
@@ -255,6 +266,7 @@ function openPost(i, push = true) {
     ${ad('articleTop')}
     <div class="content">${clean(p.html)}</div>
     <a class="orig" href="${esc(p.url)}" target="_blank" rel="noopener">在部落格開啟原文 ›</a>
+    ${p.html.includes('t.me/eatguanews') ? '' : `<a class="tg" href="${TELEGRAM}" target="_blank" rel="noopener"><span>想更快看到大馬新聞？</span><b>加入 Telegram 頻道</b></a>`}
     ${ad('articleEnd')}
     ${more.length ? `<section class="related"><h2>更多文章</h2><div class="list">${more.slice(0, 3).map(itemHtml).join('')}${more.length > 3 ? ad('related') : ''}${more.slice(3).map(itemHtml).join('')}</div></section>` : ''}`;
   fillAds(body);
@@ -283,6 +295,7 @@ function show(view) {
   document.querySelectorAll('.view').forEach(v => v.classList.toggle('active', v.id === 'view-' + view));
   document.querySelectorAll('.tabs button').forEach(b => b.classList.toggle('active', b.dataset.view === view));
   $('#sections').hidden = view !== 'home';
+  if (view === '4d' && window.BC4D) window.BC4D.mount($('#fourd'));
   if (view === 'cats') renderCats();
   if (view === 'saved') renderSaved();
   if (view === 'search') setTimeout(() => $('#q').focus(), 50);
@@ -340,14 +353,20 @@ async function refresh(spin = false) {
     else toast('離線中，顯示上次載入的文章');
   } finally { $('#refresh').classList.remove('spin'); }
 }
-$('#refresh').onclick = () => refresh(true);
+$('#refresh').onclick = async () => {
+  if (!$('#view-4d').classList.contains('active')) return refresh(true);
+  $('#refresh').classList.add('spin');
+  try { await window.BC4D?.refresh(); } finally { $('#refresh').classList.remove('spin'); }
+};
 $('#ad-privacy').onclick = e => { e.preventDefault(); tellApp('showPrivacyOptions'); };
 
 // ---------- start ----------
 setFont(fontSize);
 window.bcAdState();
+const startView = location.hash === '#4d' ? '4d' : '';
 history.replaceState(null, '', location.pathname + (adPreview ? '?adpreview' : ''));
-posts = store.get('posts', []);
+posts = store.get('posts', []).map(p => ({ ...p, labels: [...new Set((p.labels || []).map(canon))] }));
 if (posts.length) { renderSections(); renderFeed(); }
+if (startView) show(startView);
 refresh();
 if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
