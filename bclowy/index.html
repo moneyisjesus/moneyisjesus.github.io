@@ -24,6 +24,7 @@
 
 <main>
   <section id="view-home" class="view active" aria-label="首頁"><div id="feed"><div class="loading">載入中…</div></div></section>
+  <section id="view-4d" class="view" aria-label="4D 成績"><div id="fourd" class="bc4d" data-view="full" data-theme="auto" data-lazy></div></section>
   <section id="view-cats" class="view" aria-label="分類"><h1 class="page-title">分類</h1><div id="cats" class="cats"></div></section>
   <section id="view-search" class="view" aria-label="搜尋">
     <form id="search-form" class="search" autocomplete="off"><input id="q" type="search" placeholder="搜尋文章" aria-label="搜尋文章"></form>
@@ -48,11 +49,13 @@
 
 <nav class="tabs" aria-label="主選單">
   <button data-view="home" class="active"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M4 4h16v4H4zm0 6h7v10H4zm9 0h7v4h-7zm0 6h7v4h-7z"/></svg>首頁</button>
+  <button data-view="4d"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="4.5" width="19" height="15" rx="3" fill="none" stroke="currentColor" stroke-width="2"/><text x="12" y="15.600" text-anchor="middle" font-size="9.500" font-weight="800" font-family="Roboto,Arial,sans-serif" fill="currentColor">4D</text></svg>成績</button>
   <button data-view="cats"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M4 4h7v7H4zm9 0h7v7h-7zM4 13h7v7H4zm9 0h7v7h-7z"/></svg>分類</button>
   <button data-view="search"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M10 2a8 8 0 0 1 6.32 12.9l5.39 5.4-1.41 1.4-5.4-5.39A8 8 0 1 1 10 2zm0 2a6 6 0 1 0 0 12 6 6 0 0 0 0-12z"/></svg>搜尋</button>
   <button data-view="saved"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M6 2h12a1 1 0 0 1 1 1v19l-7-4-7 4V3a1 1 0 0 1 1-1z"/></svg>收藏</button>
 </nav>
 <div id="toast" class="toast" hidden></div>
+<script src="4d.js"></script>
 <script src="app.js"></script>
 </body>
 </html>

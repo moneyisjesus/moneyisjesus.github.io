@@ -295,6 +295,7 @@ function show(view) {
   document.querySelectorAll('.view').forEach(v => v.classList.toggle('active', v.id === 'view-' + view));
   document.querySelectorAll('.tabs button').forEach(b => b.classList.toggle('active', b.dataset.view === view));
   $('#sections').hidden = view !== 'home';
+  if (view === '4d' && window.BC4D) window.BC4D.mount($('#fourd'));
   if (view === 'cats') renderCats();
   if (view === 'saved') renderSaved();
   if (view === 'search') setTimeout(() => $('#q').focus(), 50);
@@ -352,14 +353,20 @@ async function refresh(spin = false) {
     else toast('離線中，顯示上次載入的文章');
   } finally { $('#refresh').classList.remove('spin'); }
 }
-$('#refresh').onclick = () => refresh(true);
+$('#refresh').onclick = async () => {
+  if (!$('#view-4d').classList.contains('active')) return refresh(true);
+  $('#refresh').classList.add('spin');
+  try { await window.BC4D?.refresh(); } finally { $('#refresh').classList.remove('spin'); }
+};
 $('#ad-privacy').onclick = e => { e.preventDefault(); tellApp('showPrivacyOptions'); };
 
 // ---------- start ----------
 setFont(fontSize);
 window.bcAdState();
+const startView = location.hash === '#4d' ? '4d' : '';
 history.replaceState(null, '', location.pathname + (adPreview ? '?adpreview' : ''));
 posts = store.get('posts', []).map(p => ({ ...p, labels: [...new Set((p.labels || []).map(canon))] }));
 if (posts.length) { renderSections(); renderFeed(); }
+if (startView) show(startView);
 refresh();
 if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
