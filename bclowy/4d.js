@@ -13,6 +13,7 @@
 
   const API = 'https://4dlivetoday.com/api/v1';
   const PAGE = 'https://bclowychinese.blogspot.com/p/4d.html';
+  const DREAM = 'https://bclowychinese.blogspot.com/p/4d-dream-numbers.html';
   const OPS = [
     { id: 'magnum', zh: '萬能', en: 'Magnum 4D', bg: '#f7c600', ink: '#1b1600', at: 1140 },
     { id: 'damacai', zh: '大馬彩', en: 'Da Ma Cai 1+3D', bg: '#1d4fa3', ink: '#fff', at: 1140 },
@@ -154,6 +155,7 @@ button,input{font:inherit;color:inherit}button{cursor:pointer}a{color:var(--red)
 .dates button{min-width:44px;font-weight:700}.dates input{width:150px;padding:0 8px;color-scheme:light dark}
 :host(:not([data-theme=auto])) .dates input{color-scheme:light}
 .dates button:disabled{opacity:.35;cursor:default}
+.dream{display:block;margin:0 0 14px;padding:12px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);text-decoration:none}.dream b{color:var(--red);margin-right:6px}
 .cards{display:grid;gap:14px;grid-template-columns:minmax(0,1fr)}
 @container (min-width:540px){.cards{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @container (min-width:900px){.cards{grid-template-columns:repeat(3,minmax(0,1fr))}}
@@ -184,7 +186,7 @@ h4{font-size:13px;font-weight:600;color:var(--mute);padding:2px 12px 5px}
 .r .nm{justify-self:start;font-size:13.5px;line-height:1;padding:6px 8px;border-radius:5px;white-space:nowrap}
 .r .n1{color:var(--red)}.r small{grid-column:1/-1;text-align:left;font-size:12.5px;font-weight:400;color:var(--mute);padding-top:3px}
 .r.more{display:none}
-.go{display:block;padding:12px;text-align:center;font-weight:700;text-decoration:none}
+.dm{border-top:1px solid var(--line)}.go{display:block;padding:12px;text-align:center;font-weight:700;text-decoration:none}
 @container (min-width:620px){.rows{grid-template-columns:repeat(2,minmax(0,1fr))}.r.more{display:grid}.go{grid-column:auto;align-self:center}}
 @media (prefers-reduced-motion:no-preference){.pulse{animation:p 1.4s infinite alternate}@keyframes p{to{opacity:.45}}}`;
 
@@ -209,7 +211,7 @@ h4{font-size:13px;font-weight:600;color:var(--mute);padding:2px 12px 5px}
 
   // ---------- full view ----------
   function full(root, el) {
-    root.innerHTML = `<style>${CSS}</style><div class="bar"><h2></h2><div class="dates"><button data-go="-1" aria-label="上一期">‹</button><input type="date" min="1992-01-01" aria-label="選擇日期"><button data-go="1" aria-label="下一期">›</button><button data-go="0">最新</button></div></div><p class="sub" aria-live="polite"></p><div class="cards"></div>${CREDIT}`;
+    root.innerHTML = `<style>${CSS}</style><div class="bar"><h2></h2><div class="dates"><button data-go="-1" aria-label="上一期">‹</button><input type="date" min="1992-01-01" aria-label="選擇日期"><button data-go="1" aria-label="下一期">›</button><button data-go="0">最新</button></div></div><p class="sub" aria-live="polite"></p><a class="dream" href="${DREAM}" target="_top"><b>昨晚夢見什麼？</b>輸入「狗」「蛇」，查千字圖 4D 號碼 ›</a><div class="cards"></div>${CREDIT}`;
     const $ = s => root.querySelector(s);
     const input = $('input');
     let day = null, rows = [], turn = 0; // day = null means "latest"
@@ -272,7 +274,7 @@ h4{font-size:13px;font-weight:600;color:var(--mute);padding:2px 12px 5px}
       root.innerHTML = `<style>${CSS}</style><section class="strip" aria-label="4D 成績"><div class="hd"><h2>4D 成績</h2><p>${on ? '<b class="pulse">開彩中</b> ' : ''}${fmt(top)}</p></div><div class="rows">${OPS.map((o, i) => {
         const r = live.rows.find(x => x.operator === o.id); if (!r) return '';
         return `<div class="r${i > 2 ? ' more' : ''}"><span class="nm" style="background:${o.bg};color:${o.ink}">${o.zh}</span>${num(r.first, 'span', 'n1')}${num(r.second)}${num(r.third)}${r.date !== top ? `<small>${fmt(r.date)}的成績</small>` : ''}</div>`;
-      }).join('')}<a class="go" href="${esc(link)}">看完整成績和過往成績 ›</a></div></section>`;
+      }).join('')}<a class="go" href="${esc(link)}">看完整成績和過往成績 ›</a></div><a class="go dm" href="${DREAM}">夢見什麼？查千字圖 4D 號碼 ›</a></section>`;
     }
     return { draw };
   }
