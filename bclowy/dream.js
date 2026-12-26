@@ -3,6 +3,8 @@
   'use strict';
   const root = document.getElementById('bcd'); if (!root || root.dataset.on) return; root.dataset.on = 1;
   const API = 'https://4dlivetoday.com/api/v1/numbers/';
+  // The blog theme indents lists; keep these flush with the card.
+  const css = document.createElement('style'); css.textContent = '#bcd ul{padding:0;margin:8px 0 0}#bcd li{padding:5px 0;margin:0;text-indent:0}'; root.prepend(css);
   const OPS = { magnum: '万能', damacai: '大马彩', toto: '多多', sg: '新加坡', sabah88: '沙巴 88', stc: '山打根', cashsweep: '大万' };
   const TIER = { '1st': '头奖', '2nd': '二奖', '3rd': '三奖', special: '特别奖', consolation: '安慰奖' };
   const q = root.querySelector('#bcd-q'), msg = root.querySelector('#bcd-m'), tail = root.querySelector('#bcd-t'), pop = root.querySelector('.pop');
