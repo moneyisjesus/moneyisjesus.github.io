@@ -83,6 +83,9 @@
   const liveNow = () => { const m = my().min; return m >= LIVE_FROM && m <= LIVE_TO && OPS.some(o => drawsToday(o.id)); };
   const waiting = () => { const today = my().date; return OPS.some(o => drawsToday(o.id) && !live.rows.some(r => r.operator === o.id && r.date === today && complete(r))); };
 
+  // Tonight's result is in but the source is still double-checking it, so a number could be corrected.
+  const checking = () => { const today = my().date; return live.rows.some(r => r.date === today && r.status === 'verifying'); };
+
   async function load() {
     if (live.busy) return;
     live.busy = true;
@@ -102,7 +105,7 @@
   function plan() {
     clearTimeout(timer);
     if (document.hidden || !views.size) return;
-    timer = setTimeout(load, liveNow() && waiting() ? 60e3 : live.failed ? 60e3 : 15 * 60e3);
+    timer = setTimeout(load, liveNow() && (waiting() || checking()) ? 60e3 : live.failed ? 60e3 : 15 * 60e3);
   }
   document.addEventListener('visibilitychange', () => {
     if (!document.hidden && views.size && Date.now() - live.t > 45e3) load(); else plan();
