@@ -279,6 +279,27 @@ h4{font-size:13px;font-weight:600;color:var(--mute);padding:2px 12px 5px}
     return { draw };
   }
 
+  // ---------- the blog's articles ----------
+  // Shopping links do not belong here: Shopee only approved the owner's Facebook and Instagram, and its terms
+  // bar links on media that also shows 4D results. Removes the link with its product box and "commission" label.
+  // To bring them back, delete this function's call.
+  const SHOP = 'a[href*="shopee."],a[href*="shp.ee"]';
+  function dropShopLinks(root) {
+    const AD = /购物推广|購物推廣|联盟链接|聯盟連結/;
+    root.querySelectorAll(SHOP).forEach(a => {
+      if (!root.contains(a)) return;
+      let box = a.parentElement;
+      while (box && box !== root && !AD.test(box.textContent)) box = box.parentElement;
+      if (box && box !== root && box.textContent.trim().length < 700 && ![...box.querySelectorAll('a[href]')].some(x => !x.matches(SHOP))) { box.remove(); return; }
+      const p = a.closest('p');
+      (a.closest('li') || (p && p.textContent.trim().length < 120 ? p : a)).remove();
+    });
+    [...root.querySelectorAll('p,div,span,strong,small,em,li,h2,h3,h4,aside,section')].reverse().forEach(e => {
+      const t = e.textContent.trim();
+      if (root.contains(e) && t.length < 160 && (/我可能?[获獲]得?佣金/.test(t) || /^Shopee 推[广廣]$/.test(t)) && !e.querySelector('a[href],img')) e.remove();
+    });
+  }
+
   // ---------- start ----------
   function mount(el) {
     if (el.bc4d) return el.bc4d;
@@ -291,7 +312,14 @@ h4{font-size:13px;font-weight:600;color:var(--mute);padding:2px 12px 5px}
     if (Date.now() - live.t > 45e3 || !live.rows.length || !live.today) load(); else plan();
     return v;
   }
-  const scan = () => document.querySelectorAll('.bc4d:not([data-lazy])').forEach(mount);
+  const onBlog = /(^|\.)blogspot\./.test(location.hostname);
+  if (onBlog) { // hidden at once, then removed when the page has loaded
+    const css = document.createElement('style'); css.textContent = SHOP + '{display:none!important}'; document.head.append(css);
+  }
+  const scan = () => {
+    if (onBlog) dropShopLinks(document.body);
+    document.querySelectorAll('.bc4d:not([data-lazy])').forEach(mount);
+  };
   window.BC4D = { mount, scan, refresh: load };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', scan); else scan();
 })();
