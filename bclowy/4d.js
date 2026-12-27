@@ -285,6 +285,8 @@ h4{font-size:13px;font-weight:600;color:var(--mute);padding:2px 12px 5px}
     const isStrip = el.dataset.view === 'strip';
     // The strip would only repeat what the 4D page already shows.
     if (isStrip && /\/p\/4d(_\d+)?\.html$/.test(location.pathname)) { el.hidden = true; return null; }
+    // Shopee's affiliate terms bar links beside gambling-related content, so articles with Shopee links get no 4D box.
+    if (isStrip && location.pathname !== '/' && document.querySelector('a[href*="shopee."]')) { el.hidden = true; return null; }
     const root = el.attachShadow({ mode: 'open' });
     const v = el.bc4d = (isStrip ? strip : full)(root, el);
     views.add(v); v.draw();
