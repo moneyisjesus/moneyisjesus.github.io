@@ -1,0 +1,8 @@
+--------- beginning of main
+12-27 11:46:37.702  1689  2556 W chromium: [1227/114637.702062:WARNING:dns_config_service_android.cc(81)] Failed to read DnsConfig.
+12-27 11:46:41.206  1689  2556 W chromium: [1227/114641.206528:WARNING:dns_config_service_android.cc(81)] Failed to read DnsConfig.
+12-27 11:46:56.381  3671  3671 I chromium: [INFO:CONSOLE(108)] "Unrecognized feature: 'web-share'.", source: https://appassets.androidplatform.net/assets/www/app.js (108)
+12-27 11:48:19.212  6103  6103 I chromium: [INFO:CONSOLE(1123)] "The jsLoaded GMSG has been sent", source: https://googleads.g.doubleclick.net/mads/static/sdk/native/sdk-core-v40.html (1123)
+12-27 11:48:20.043  6103  6103 I chromium: [INFO:CONSOLE(1116)] "The jsLoaded GMSG has been sent", source: https://googleads.g.doubleclick.net/mads/static/mad/sdk/native/production/sdk-core-v40-impl.js?n=true&lv=sdk_20190107_RC02 (1116)
+12-27 11:48:20.262  6103  6103 I chromium: [INFO:CONSOLE(108)] "Unrecognized feature: 'web-share'.", source: https://appassets.androidplatform.net/assets/www/app.js (108)
+12-27 11:48:23.452  6103  6103 I chromium: [INFO:CONSOLE(1123)] "The jsLoaded GMSG has been sent", source: https://googleads.g.doubleclick.net/mads/static/sdk/native/sdk-core-v40.html (1123)
