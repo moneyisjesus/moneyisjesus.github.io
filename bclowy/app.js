@@ -228,9 +228,29 @@ function runSearch() {
 
 // ---------- article ----------
 const EMBED_OK = /^https:\/\/(www\.)?(youtube\.com|youtube-nocookie\.com|player\.bilibili\.com|www\.facebook\.com|player\.vimeo\.com)\//;
+// Shopping links do not belong here: Shopee only approved the owner's Facebook and Instagram, and its terms
+// bar links on media that also shows 4D results. Removes the link with its product box and "commission" label.
+// To bring them back, delete this function's call.
+const SHOP = 'a[href*="shopee."],a[href*="shp.ee"]';
+function dropShopLinks(root) {
+  const AD = /购物推广|購物推廣|联盟链接|聯盟連結/;
+  root.querySelectorAll(SHOP).forEach(a => {
+    if (!root.contains(a)) return;
+    let box = a.parentElement;
+    while (box && box !== root && !AD.test(box.textContent)) box = box.parentElement;
+    if (box && box !== root && box.textContent.trim().length < 700 && ![...box.querySelectorAll('a[href]')].some(x => !x.matches(SHOP))) { box.remove(); return; }
+    const p = a.closest('p');
+    (a.closest('li') || (p && p.textContent.trim().length < 120 ? p : a)).remove();
+  });
+  [...root.querySelectorAll('p,div,span,strong,small,em,li,h2,h3,h4,aside,section')].reverse().forEach(e => {
+    const t = e.textContent.trim();
+    if (root.contains(e) && t.length < 160 && (/我可能?[获獲]得?佣金/.test(t) || /^Shopee 推[广廣]$/.test(t)) && !e.querySelector('a[href],img')) e.remove();
+  });
+}
 function clean(html) {
   const doc = new DOMParser().parseFromString(html, 'text/html');
   doc.querySelectorAll('script,style,link,meta,form,object,embed').forEach(n => n.remove());
+  dropShopLinks(doc.body);
   doc.querySelectorAll('*').forEach(el => {
     [...el.attributes].forEach(a => {
       if (/^on/i.test(a.name)) el.removeAttribute(a.name);
